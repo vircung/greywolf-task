@@ -116,3 +116,16 @@ h1[tabindex='-1']:focus {
 article[role='alert'] button {
   margin: 0 0.5rem 0.5rem 0;
 }
+
+.narrow > section {
+  width: 100%;
+  margin-top: var(--pico-spacing);
+}
+section ul {
+  padding: 0;
+  list-style: none;
+}
+section li button {
+  width: 100%;
+  text-align: left;
+}

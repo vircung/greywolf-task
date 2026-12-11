@@ -39,7 +39,8 @@ describe('history', () => {
     const list = addToHistory(analysis('B'));
     expect(list.map((i) => i.result.document.title)).toEqual(['B', 'A']);
     expect(readHistory()).toEqual(list);
-    expect(new Date(list[0].savedAt).toISOString()).toBe(list[0].savedAt);
+    const savedAt = list[0]?.savedAt ?? '';
+    expect(new Date(savedAt).toISOString()).toBe(savedAt);
   });
 
   it('keeps only the last 5', () => {
