@@ -132,8 +132,14 @@ npm run worker:deploy
 
 - Scanned PDFs without a text layer are not supported (no OCR); the app says
   so instead of sending empty text.
-- Long documents are sent whole, up to 200 000 characters of request body;
-  there is no chunking.
+- Long documents are sent whole in one model call, up to 600 000 characters
+  of request body (about 300 pages). The brief suggests splitting and merging
+  (F-08); measured on the deployed worker, one call took 5.6 s for 62 000
+  characters, 6.2 s for 145 000 and 9.1 s for 414 000, so splitting would only
+  multiply the free-tier quota without better results. Longer documents get
+  the "too long" message.
+- History of the last 5 analyses is kept only in this browser
+  (`localStorage`) and is lost when site data is cleared.
 - The free Gemini tier has a small quota. When both models are out of quota
   the app shows "Za dużo zapytań" and the user has to wait — up to a day if
   the daily quota is spent.
