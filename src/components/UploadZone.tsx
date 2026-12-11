@@ -13,7 +13,7 @@ export function UploadZone({ onFile }: { onFile: (file: File) => void }) {
 
   return (
     <main className="container empty">
-      <h1>Z PDF do danych w{' '}kilka sekund</h1>
+      <h1>Z PDF do danych w{'\u00a0'}kilka sekund</h1>
       <p>
         Wgraj fakturę, umowę lub raport. Pokażemy streszczenie i te same dane
         jako JSON, gotowe do pobrania.

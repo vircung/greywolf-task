@@ -29,6 +29,8 @@ export function App() {
     }
   }
 
+  const retryFile = state.kind === 'error' ? state.file : undefined;
+
   return (
     <>
       <header className="container-fluid">
@@ -53,8 +55,8 @@ export function App() {
         <main className="container">
           <article role="alert">
             <p>{state.message}</p>
-            {state.file && (
-              <button type="button" onClick={() => run(state.file!)}>
+            {retryFile && (
+              <button type="button" onClick={() => run(retryFile)}>
                 Spróbuj ponownie
               </button>
             )}
