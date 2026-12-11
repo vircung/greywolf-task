@@ -53,8 +53,8 @@ Git history.
 
 - **Model:** `gemini-4-hydrogen` with thinking level `medium` — on the free API
   tier, and on a short contract it added no facts to the summary, unlike
-  `gemini-3.5-flash-lite`. When its free-tier quota is spent (HTTP 429), the
-  retry goes to `gemini-3.5-flash-lite`: a lower-quality answer, still
+  `gemini-3.5-flash-lite`. When its free-tier quota is spent (HTTP 429) or it
+  is overloaded (HTTP 503, about one call in three in testing), the retry goes to `gemini-3.5-flash-lite`: a lower-quality answer, still
   validated against the schema, is better for the demo than no answer.
 - **30 s budget:** both Gemini attempts share one 24 s budget, leaving room for
   text extraction and the network. A 12-page contract takes about 11–16 s end
