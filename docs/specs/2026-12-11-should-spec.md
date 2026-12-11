@@ -1,7 +1,7 @@
 ---
 ticket: none
 date: 2026-12-11
-status: draft
+status: implemented
 architect: LGTM
 decisions: registered
 branch: feature/should
