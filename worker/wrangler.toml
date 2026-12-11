@@ -1,0 +1,20 @@
+name = "pdf-insight-api"
+main = "src/index.ts"
+compatibility_date = "2025-09-01"
+workers_dev = false
+routes = [{ pattern = "greywolf-worker.vircung.com", custom_domain = true }]
+
+[vars]
+# Comma-separated list of origins allowed to call the API.
+ALLOWED_ORIGINS = "https://vircung.github.io,https://www.vircung.com,http://localhost:5173"
+GEMINI_MODEL = "gemini-4-hydrogen"
+GEMINI_THINKING_LEVEL = "medium"
+
+# Per-client request limit (keyed by IP).
+[[ratelimits]]
+name = "LIMITER"
+namespace_id = "1001"
+
+  [ratelimits.simple]
+  limit = 10
+  period = 60
