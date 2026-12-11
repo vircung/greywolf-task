@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { analyze } from './api/analyze';
+import { ResultView } from './components/ResultView';
 import { UploadZone } from './components/UploadZone';
 import { AppError, MESSAGES } from './lib/errors';
 import { validateFile } from './lib/file';
@@ -63,11 +64,7 @@ export function App() {
           </article>
         </main>
       )}
-      {state.kind === 'result' && (
-        <main className="container">
-          <pre>{JSON.stringify(state.result, null, 2)}</pre>
-        </main>
-      )}
+      {state.kind === 'result' && <ResultView result={state.result} />}
     </>
   );
 }
