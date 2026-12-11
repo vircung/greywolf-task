@@ -18,6 +18,7 @@ describe('formatAmount', () => {
 describe('formatDate', () => {
   it('returns an impossible date unchanged', () => {
     expect(formatDate('2026-13-01')).toBe('2026-13-01');
+    expect(formatDate('2026-02-30')).toBe('2026-02-30');
   });
 
   it('formats a date without shifting the day', () => {
