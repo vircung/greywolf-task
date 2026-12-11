@@ -10,7 +10,7 @@ interface Env {
   LIMITER: RateLimit;
 }
 
-const MAX_BODY_CHARS = 200_000;
+const MAX_BODY_CHARS = 600_000;
 // Both attempts share one budget that fits the brief's 30 s limit.
 const GEMINI_BUDGET_MS = 24_000;
 
