@@ -56,6 +56,11 @@
   `minmax(0, 1fr)` columns and wrapped JSON.
 - **Faint keyboard focus.** Pico's default focus ring was barely visible on
   the primary button; a stronger outline was added for keyboard users.
+- **Error and layout choices made without a design review.** A UI review by a
+  separate agent (frontend-design) found that "Spróbuj ponownie" was offered
+  for errors that can never pass, the download button sat 11 000 px down on a
+  phone, focus was lost after every step and a PDF dropped outside the zone
+  replaced the app. Fixed in one pass of quick wins.
 - **Fighting the framework.** On the Pico mockup Claude overrode Pico's font
   scale and radius to match the plain-CSS mockup; I decided to keep Pico's
   defaults.

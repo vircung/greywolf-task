@@ -78,9 +78,9 @@ JSON file that matches the result schema (brief, "Definition of Done").
   invalid (`invalid_ai_response`),
   network or other error.
 - **D7** — The interface has four states — empty, loading, result, error.
-  The error state offers "Spróbuj ponownie", re-running the same file, for
-  every failure after the file passed D1's check; a rejected file offers
-  only "Nowy plik" (F-06).
+  The error state offers "Spróbuj ponownie", re-running the same file, only
+  for failures that can pass on retry (too many requests, timeout, invalid AI
+  response, server or network error), and always "Wybierz inny plik" (F-06).
 - **D8** — The result view shows title, file name, pages, type, date,
   summary, key points, amounts with currency and context, dates with
   context, organizations, people and keywords; empty lists read "brak w
@@ -114,8 +114,9 @@ JSON file that matches the result schema (brief, "Definition of Done").
 - **D15** — The demo is reachable at `https://vircung.github.io/greywolf-task/`
   over HTTPS (F-07), whether directly or by GitHub's redirect to the custom
   domain.
-- **D16** — A "Nowy plik" button in the header, shown in the result and
-  error states, returns to the empty state so another file can be picked.
+- **D16** — A "Wybierz inny plik" button returns to the empty state so
+  another file can be picked: in the header on the result, inside the error
+  view on an error.
 
 ## Non-goals
 
@@ -198,3 +199,4 @@ The chain debt of this diff-scoped LGTM is discharged by the session standing in
 ### 2026-12-11 — fix from Task 7 (end-to-end check) and the final branch review
 
 - fixed 2026-12-11 — the 13 s per-call cap timed out on the 12-page test PDF (11–16 s) and Gemini's free-tier 429 surfaced as "invalid AI response"; provisional: 2026-12-11 (stand-in session); Constraints now state the shared 24 s budget, D6 lists the timeout message, the 504 `timeout`, the 429 mapping and the fallback model
+- fixed 2026-12-11 — UI review (frontend-design agent, `.playwright-mcp/ui-review/REPORT.md`): retrying a deterministic failure always failed again, and the "new file" action had a third name; provisional: 2026-12-11 (stand-in session, developer ordered the review's quick wins); D7 retries only transient failures, D16 is "Wybierz inny plik" in the result header and the error view

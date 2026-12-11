@@ -59,12 +59,17 @@ Git history.
 - **30 s budget:** both Gemini attempts share one 24 s budget, leaving room for
   text extraction and the network. A 12-page contract takes about 11–16 s end
   to end; past the budget the app says the analysis took too long.
-- **Errors:** every failure maps to one Polish message; failures after the
-  file was accepted offer "Spróbuj ponownie", and "Nowy plik" always returns
-  to the start.
+- **Errors:** every failure maps to one Polish message; failures that can pass
+  on retry (quota, timeout, server or network) offer "Spróbuj ponownie", and
+  "Wybierz inny plik" always returns to the start.
+- **Accessibility:** focus moves to the result title or the error's first
+  action after each step, loading is announced (`role="status"`), errors
+  interrupt (`role="alert"`), and a file dropped anywhere on the page is caught
+  instead of replacing the app.
 - **Layout:** mockup B from `docs/mockups/` (data next to the JSON) on Pico CSS
-  defaults, one column from 820 px down; the only override is a stronger
-  keyboard focus outline.
+  defaults, one column from 820 px down. "Pobierz JSON" sits above the result,
+  so it is in view on phones too. Small overrides: a stronger keyboard focus
+  outline, tabular numbers and muted labels in the data table.
 - **No router:** the app has a single view, so neither `HashRouter` nor
   `404.html` is needed. `base` comes from `VITE_BASE`, which CI sets to
   `/<repo>/`; the pdf.js worker URL is imported through Vite, so it follows the

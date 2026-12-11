@@ -60,24 +60,28 @@ describe('analyze', () => {
     const error = await analyze(input).catch((e: unknown) => e);
     expect(error).toBeInstanceOf(AppError);
     expect((error as AppError).message).toBe(MESSAGES.invalidAi);
+    expect((error as AppError).retryable).toBe(true);
   });
 
   it.each([
-    [413, MESSAGES.tooLong],
-    [429, MESSAGES.rateLimited],
-    [502, MESSAGES.invalidAi],
-    [504, MESSAGES.timeout],
-    [500, MESSAGES.network],
-    [403, MESSAGES.network],
-  ])('maps status %i to its message', async (status, message) => {
+    [413, MESSAGES.tooLong, false],
+    [429, MESSAGES.rateLimited, true],
+    [502, MESSAGES.invalidAi, true],
+    [504, MESSAGES.timeout, true],
+    [500, MESSAGES.serverError, true],
+    [403, MESSAGES.network, true],
+  ])('maps status %i to its message', async (status, message, retryable) => {
     stubFetch(new Response('', { status }));
     const error = await analyze(input).catch((e: unknown) => e);
     expect(error).toBeInstanceOf(AppError);
     expect((error as AppError).message).toBe(message);
+    expect((error as AppError).retryable).toBe(retryable);
   });
 
   it('maps a network failure', async () => {
     stubFetch(new TypeError('Failed to fetch'));
-    await expect(analyze(input)).rejects.toThrow(MESSAGES.network);
+    const error = await analyze(input).catch((e: unknown) => e);
+    expect((error as AppError).message).toBe(MESSAGES.network);
+    expect((error as AppError).retryable).toBe(true);
   });
 });
