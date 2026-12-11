@@ -2,58 +2,61 @@
 
 ## Tools
 
-- Claude Code (CLI): Claude Sonnet 5.5, later Claude Opus 5.5
-- Wrangler (Cloudflare CLI), driven by Claude Code for deploys and tests
+- Claude Code (CLI): Claude Sonnet 5.5, later Claude Opus 5.5 as the main
+  session; subagents on Opus, Sonnet and Haiku for reviews, audits and
+  implementation of single plan tasks.
+- Plugins in Claude Code: superpowers (planning, subagent-driven
+  implementation), working-process (design spec, architect and plan reviews),
+  Playwright (browser tests and screenshots).
+- Wrangler (Cloudflare CLI) and gh (GitHub CLI), driven by Claude Code.
 
 ## Key prompts
 
-### Backend: Cloudflare Worker + Gemini
-
-1. "How do I choose a backend?" Claude compared the options from the brief and
-   recommended Cloudflare Workers (secrets, CORS, rate limiting binding, no cold
-   start, free tier); I picked Workers with Gemini.
-2. "Set up `worker/`." Claude wrote a proxy with `POST /analyze`: origin
-   allow-list, per-IP rate limit, body size limit, the PDF text wrapped as data
-   (prompt injection), validation with the shared Zod schema and one retry.
-3. "Minimal permissions for `wrangler login`." Claude listed the scopes and
-   reduced them to `account:read user:read workers_scripts:write`.
-4. "Deploy on `workers.dev` and set the rest." Claude deployed the worker,
-   tested it with a made-up contract containing an injected instruction, set
-   the `VITE_API_URL` repository variable and updated the README.
-5. "Can we set the thinking level?" Claude added an optional
-   `GEMINI_THINKING_LEVEL` and compared models and levels on the same input.
-
-### Frontend: mockups and CSS framework
-
-6. "Prepare frontend mockups, show a few directions, which CSS framework?"
-   Claude built three static HTML mockups (`docs/mockups/`), checked them with
-   Playwright screenshots: A "Marginalia" (summary as reading text, data as
-   margin notes), B "Two views" (human-readable data next to the JSON),
-   C "One gesture" (whole screen as the drop zone). I picked B.
-7. "Purecss, Bulma, daisyUI, Material UI or Pico?" Claude compared them for a
-   single minimalist view; I chose Pico CSS (classless, accessible defaults,
-   dark mode). Mockup B was redone on Pico (`docs/mockups/b-pico.html`).
+1. "Read the brief, which backend should I choose?", then "Cloudflare Workers,
+   Gemini — set up `worker/`". Claude compared the brief's options and wrote
+   the proxy: origin allow-list, per-IP rate limit, body size limit, PDF text
+   wrapped as data against prompt injection, Zod validation, one retry.
+2. "Prepare frontend mockups and suggest a CSS framework." Claude built three
+   HTML mockups (`docs/mockups/`) checked with Playwright screenshots; I picked
+   layout B (data next to the JSON) and Pico CSS, with its defaults.
+3. "You are the manager: implement the MUST scope following the working
+   process; I won't take part." Claude wrote the design spec, had it reviewed
+   by an architect agent (two rounds), wrote the plan, had it reviewed by a
+   plan-adversary agent (two rounds), implemented it task by task with
+   subagents and a reviewer per task, then tested end to end in a browser.
+4. "Read the brief again — is everything it requires in your plan?" Claude
+   found gaps: CORS still allowed localhost in production, the AI log limit of
+   3–5 prompts, no `dangerouslySetInnerHTML` as a review criterion, a clear
+   message for scanned PDFs, and the risk of shipping code I cannot explain.
+5. "Can we set the thinking level?" Claude added `GEMINI_THINKING_LEVEL` and
+   measured models and levels on the same input; I chose `gemini-4-hydrogen`
+   at `medium`.
 
 ## Where the AI got it wrong
 
 - **Outdated model name.** Claude picked `gemini-2.5-flash` from memory; the
   API returned 404. Fixed by testing current models on the real key.
 - **Blind error handling.** The worker swallowed every Gemini failure into one
-  `invalid_ai_response`, so the 404 could not be diagnosed without logs. Fixed:
-  the error response now carries a `reason` (e.g. `gemini_http_404`,
-  `gemini_timeout`, `schema_mismatch`), which contains no secrets.
-- **No timeout.** With Gemini overloaded (503) a request with its retry took
-  52 s, over the brief's 30 s limit. Fixed: 13 s timeout per Gemini call.
-- **Model choice from speed alone.** Claude first chose `gemini-3.5-flash-lite`
-  as the fastest; its summary added a fact not in the text ("first payment
-  date"). I pointed to `gemini-4-hydrogen` and its thinking levels; it was
-  correct on the same input and is on the free API tier. Now
-  `gemini-4-hydrogen` with thinking level `medium`.
-- **Fighting the framework.** On Pico, Claude overrode its responsive font
-  scale and border radius to match the plain-CSS mockup pixel for pixel. I
-  decided to keep Pico's defaults and adjust later only if needed.
-- **Mockup bugs.** An invalid `font` shorthand left buttons in the browser's
-  default font, and the "New file" button showed on the empty screen; both were
-  caught on the screenshots.
-- **Overly broad login.** Default `wrangler login` asks for nearly every scope
-  (KV, D1, Pages, AI…). Caught before approving; logged in with three scopes.
+  `invalid_ai_response`, so the 404 could not be diagnosed. Fixed: the error
+  carries a `reason` (no secrets).
+- **Timeouts sized on a short test.** The first limit (13 s per Gemini call)
+  came from a one-paragraph contract; the 12-page test PDF needs 11–16 s and
+  timed out. Fixed: both attempts share one 27 s budget.
+- **Quota not considered.** Repeated tests used up the free Gemini quota of
+  the main model, and the app reported it as "invalid AI response". Fixed:
+  Gemini's 429 is shown as "too many requests", and the retry uses a fallback
+  model.
+- **PDF text broken by the join.** Joining pdf.js text items with spaces split
+  Polish letters ("wy łą cznie"); found by extracting the test PDF before
+  coding. Fixed: items are joined without a separator, line breaks from
+  `hasEOL`.
+- **Layout broken by long JSON lines.** The JSON pane widened to 6000 px and
+  squeezed the data column; found on a Playwright screenshot. Fixed with
+  `minmax(0, 1fr)` columns and wrapped JSON.
+- **Faint keyboard focus.** Pico's default focus ring was barely visible on
+  the primary button; a stronger outline was added for keyboard users.
+- **Fighting the framework.** On the Pico mockup Claude overrode Pico's font
+  scale and radius to match the plain-CSS mockup; I decided to keep Pico's
+  defaults.
+- **Overly broad login.** Default `wrangler login` asks for nearly every scope;
+  caught before approving, logged in with three.
