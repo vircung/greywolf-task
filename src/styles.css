@@ -7,15 +7,22 @@ header {
 header button {
   margin: 0;
   width: auto;
+  padding: 0.375rem 1rem;
 }
 
-.empty {
+.narrow {
   display: grid;
   justify-items: center;
   padding-top: 10vh;
 }
-.empty > * {
+.narrow > * {
   max-width: 520px;
+}
+.narrow > article {
+  width: 100%;
+}
+article[role='alert'] {
+  border-left: 4px solid var(--pico-del-color);
 }
 .zone {
   border: 1.5px dashed var(--pico-primary);
@@ -29,8 +36,17 @@ header button {
   flex-wrap: wrap;
   justify-content: space-between;
 }
+.zone.over {
+  background: var(--pico-primary-focus);
+  border-style: solid;
+}
 .zone button {
   margin: 0;
+}
+@media (pointer: coarse) {
+  .zone .row strong {
+    display: none;
+  }
 }
 
 .split {
@@ -46,9 +62,33 @@ header button {
 .split th {
   vertical-align: top;
 }
+.split td small,
+.split th {
+  color: var(--pico-muted-color);
+}
+.num {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--pico-spacing);
+}
+.bar button {
+  margin: 0;
+  width: auto;
+}
 .code {
   background: var(--pico-code-background-color);
   padding: var(--pico-spacing);
+}
+@media (min-width: 821px) {
+  .code pre {
+    max-height: 70vh;
+    overflow: auto;
+  }
 }
 @media (max-width: 820px) {
   .split {
