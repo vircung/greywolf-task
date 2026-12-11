@@ -44,6 +44,9 @@ export function ResultView({ result }: { result: Analysis }) {
 
   return (
     <main className="container">
+      <h1 ref={heading} tabIndex={-1}>
+        {doc.title}
+      </h1>
       <div className="bar">
         <small>
           {doc.fileName}, {doc.pages} {pages}
@@ -54,9 +57,6 @@ export function ResultView({ result }: { result: Analysis }) {
       </div>
       <div className="split">
         <section>
-          <h1 ref={heading} tabIndex={-1}>
-            {doc.title}
-          </h1>
           <p>{result.summary}</p>
           <table>
             <tbody>
@@ -67,7 +67,7 @@ export function ResultView({ result }: { result: Analysis }) {
                   {doc.date ? (
                     <strong className="num">{formatDate(doc.date)}</strong>
                   ) : (
-                    'brak w dokumencie'
+                    EMPTY
                   )}
                 </td>
               </tr>
@@ -116,7 +116,8 @@ export function ResultView({ result }: { result: Analysis }) {
         </section>
         <section className="code">
           <small>{jsonName(doc.fileName)}</small>
-          <pre>
+          {/* tabIndex: the capped, scrollable block must be scrollable by keyboard */}
+          <pre tabIndex={0} aria-label="Wynik w formacie JSON">
             <code>{json}</code>
           </pre>
         </section>

@@ -41,7 +41,7 @@ export function UploadZone({
       onDragLeave={onDragLeave}
       onDrop={onDrop}
     >
-      <h1>Z PDF do danych w{' '}kilka sekund</h1>
+      <h1>Z PDF do danych w{'\u00a0'}kilka sekund</h1>
       <p>
         Wgraj fakturę, umowę lub raport. Pokażemy streszczenie i najważniejsze
         dane, które pobierzesz jako JSON.

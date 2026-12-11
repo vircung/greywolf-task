@@ -68,8 +68,12 @@ export function App() {
       )}
       {state.kind === 'loading' && (
         <main className="container narrow">
-          <article aria-busy="true" role="status">
-            Analizujemy <em>{state.fileName}</em>… To zwykle trwa kilka sekund.
+          <article>
+            <p role="status">
+              Analizujemy <em>{state.fileName}</em>… To zwykle trwa kilka
+              sekund.
+            </p>
+            <progress />
           </article>
         </main>
       )}
