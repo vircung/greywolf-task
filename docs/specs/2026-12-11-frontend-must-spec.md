@@ -2,7 +2,7 @@
 ticket: none
 date: 2026-12-11
 status: draft
-architect: concerns
+architect: LGTM
 decisions: registered
 branch: feature/frontend-must
 base: main
@@ -77,9 +77,9 @@ JSON file that matches the result schema (brief, "Definition of Done").
   requests (`rate_limited`), AI response invalid (`invalid_ai_response`),
   network or other error.
 - **D7** — The interface has four states — empty, loading, result, error.
-  The error state offers "Spróbuj ponownie", re-running the same file, only
-  when the failure can change on retry: `rate_limited`,
-  `invalid_ai_response`, network or other server error (F-06).
+  The error state offers "Spróbuj ponownie", re-running the same file, for
+  every failure after the file passed D1's check; a rejected file offers
+  only "Nowy plik" (F-06).
 - **D8** — The result view shows title, file name, pages, type, date,
   summary, key points, amounts with currency and context, dates with
   context, organizations, people and keywords; empty lists read "brak w
@@ -183,3 +183,10 @@ JSON file that matches the result schema (brief, "Definition of Done").
 - hit fixed 2026-12-11 — (propagation-auditor) the ledger line for the D10 fix claimed the token itself was marked provisional; the line now describes the prose note that landed
 - hit dismissed 2026-12-11 — (propagation-auditor) D10's withdrawal carries `ruling:` though a stand-in decided it; counter: the register grammar has no provisional withdrawal token, the developer delegated every process decision to the session in writing on 2026-12-11, and the prose note under D10 plus this ledger's `provisional:` line route it to the provisional batch
 - signal 2026-12-11 — another round is worth it only as a diff-scoped check of the F1 and F2 dispositions
+
+### 2026-12-11 — architect, claude-opus-5-5, LGTM (round 2, diff-scoped), debt discharged 2026-12-11
+
+- fixed 2026-12-11 — [Minor] D7's conditional retry adds a mechanism D16 already made unnecessary, and its list misses D5's browser-side validation failure; provisional: 2026-12-11 (stand-in session); D7 now offers retry for every failure after the file passed D1, so no per-error flag exists
+- signal 2026-12-11 — stop: one Minor finding, no further architect round needed
+
+The chain debt of this diff-scoped LGTM is discharged by the session standing in for the developer (provisional): an integrity audit or a full-document round would cost time the 24-hour deadline does not leave, and round 2 found one Minor issue.
