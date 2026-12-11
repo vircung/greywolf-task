@@ -13,7 +13,7 @@ export function History({ onOpen }: { onOpen: (result: Analysis) => void }) {
   if (items.length === 0) return null;
 
   return (
-    <section>
+    <section className="history">
       <h2>Ostatnie analizy</h2>
       <ul>
         {items.map(({ savedAt: at, result }) => (

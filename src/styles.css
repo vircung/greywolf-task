@@ -129,3 +129,16 @@ section li button {
   width: 100%;
   text-align: left;
 }
+.history h2 {
+  font-size: 1.25rem;
+}
+.history ul {
+  padding: 0;
+}
+.history li {
+  list-style: none;
+}
+.history li button {
+  width: 100%;
+  text-align: left;
+}
