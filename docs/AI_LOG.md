@@ -15,7 +15,9 @@
 1. "Read the brief, which backend should I choose?", then "Cloudflare Workers,
    Gemini — set up `worker/`". Claude compared the brief's options and wrote
    the proxy: origin allow-list, per-IP rate limit, body size limit, PDF text
-   wrapped as data against prompt injection, Zod validation, one retry.
+   wrapped as data against prompt injection, Zod validation, one retry. Later,
+   "can we set the thinking level?": Claude measured models and levels on the
+   same input and I chose `gemini-4-hydrogen` at `medium`.
 2. "Prepare frontend mockups and suggest a CSS framework." Claude built three
    HTML mockups (`docs/mockups/`) checked with Playwright screenshots; I picked
    layout B (data next to the JSON) and Pico CSS, with its defaults.
@@ -28,9 +30,12 @@
    found gaps: CORS still allowed localhost in production, the AI log limit of
    3–5 prompts, no `dangerouslySetInnerHTML` as a review criterion, a clear
    message for scanned PDFs, and the risk of shipping code I cannot explain.
-5. "Can we set the thinking level?" Claude added `GEMINI_THINKING_LEVEL` and
-   measured models and levels on the same input; I chose `gemini-4-hydrogen`
-   at `medium`.
+5. "Do the SHOULD items." Claude wrote a spec for long documents (split and
+   merge) and history. The architect agent questioned splitting at all, so
+   Claude measured one call on the live worker (62k / 145k / 414k characters
+   in 5.6 / 6.2 / 9.1 s). I chose one call with a higher limit and a README
+   note over the brief's literal "split and merge"; history shipped as
+   specified.
 
 ## Where the AI got it wrong
 
@@ -65,6 +70,18 @@
   every amount in the PDF, 44 on the test contract, starting with the parties'
   share capital. The prompt now asks for the document's own money terms; the
   same contract gives 16, contract value first.
+- **A prompt fix that overshot.** Narrowing the amounts dropped the contractual
+  penalties (15 000 / 50 000 / 200 000 zł), and one run brought share capital
+  back. Fixed by naming penalties and their caps, and "kapitał zakładowy",
+  explicitly; checked on repeated runs.
+- **Overloaded model not handled.** About one Gemini call in three returned
+  503 and both attempts went to the same model. Fixed: the retry also falls
+  back on 503, and two Gemini outages show "server unavailable" instead of
+  "invalid AI response".
+- **Designing before measuring.** Claude's first F-08 design split long texts
+  into fragments with a merge call (n+1 quota calls, a new module) without
+  checking whether one call was too slow. A single measurement showed it was
+  not; the whole fragment path was dropped before any code was written.
 - **Fighting the framework.** On the Pico mockup Claude overrode Pico's font
   scale and radius to match the plain-CSS mockup; I decided to keep Pico's
   defaults.
