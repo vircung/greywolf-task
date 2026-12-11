@@ -150,6 +150,10 @@ export default {
     }
 
     const result = await analyze(env, input);
+    // Gemini's own quota (free tier) is the same situation for the user as our limit.
+    if (result === 'gemini_http_429') {
+      return json({ error: 'rate_limited', reason: result }, 429, cors);
+    }
     if (typeof result === 'string') {
       return json({ error: 'invalid_ai_response', reason: result }, 502, cors);
     }
