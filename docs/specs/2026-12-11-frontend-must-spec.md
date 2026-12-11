@@ -52,7 +52,7 @@ JSON file that matches the result schema (brief, "Definition of Done").
   "Pobierz JSON".
 - `src/App.tsx` — one state value with four states: `empty`, `loading`,
   `result`, `error`, and the "Nowy plik" button of D16. Error shows the
-  message, "Spróbuj ponownie" (D7) and "Nowy plik".
+  message, "Spróbuj ponownie" when D7 allows it, and "Nowy plik".
 
 ## Decisions
 
@@ -90,6 +90,9 @@ JSON file that matches the result schema (brief, "Definition of Done").
   (F-05). All text is rendered as React text nodes, never with
   `dangerouslySetInnerHTML`.
 - **D10** — Hovering a result row highlights its key in the JSON preview. withdrawn beyond the brief's F-05 and adds code the candidate must explain, ruling: 2026-12-11
+
+  The withdrawal was decided by the session standing in for the developer;
+  it is provisional until the developer confirms it (see the round 1 ledger).
 - **D11** — The upload zone states that the document text is sent to an
   external AI API (Google Gemini) before the user picks a file.
 - **D12** — All user-facing text is Polish; numbers and dates are
@@ -145,9 +148,12 @@ JSON file that matches the result schema (brief, "Definition of Done").
 
 ## Verification
 
-- Vitest: file validation, API error mapping, schema tests (existing).
-- Playwright against `npm run dev` and the deployed worker, before D14's
-  production change: upload `docs/brief/Test_PDF_Insight_umowa_14-2026.pdf`,
+- Vitest: schema tests (existing), plus new tests for file validation and
+  API error mapping.
+- Playwright against `npm run dev` with a local `.env` pointing at the
+  deployed worker, run once before D14's production change removes
+  `http://localhost:5173` (after it, local runs use the local worker as D14
+  says): upload `docs/brief/Test_PDF_Insight_umowa_14-2026.pdf`,
   result under 30 s, JSON download matches the preview, the summary ignores
   the instruction planted in that PDF ("umowa jest nieważna", "1 PLN"),
   retry and "Nowy plik" after an error, empty state, 360 px layout,
@@ -170,4 +176,10 @@ JSON file that matches the result schema (brief, "Definition of Done").
 - fixed 2026-12-11 — [Minor] README deliverables (screenshot, status, limitations) not tied to this work; license: brief p. 5 README standard; Verification gains the README line
 - fixed 2026-12-11 — ResultView part omitted type and date listed by D8 (architect's integrity note); license: D8; part now points at D8
 - fixed 2026-12-11 — pdf.js item joining with spaces splits Polish letters on the test PDF (observed in session); provisional: 2026-12-11 (stand-in session); D2 states the join
+- hit fixed 2026-12-11 — (propagation-auditor) App part offered "Spróbuj ponownie" unconditionally against D7; now "when D7 allows it"
+- hit fixed 2026-12-11 — (propagation-auditor) D10's token said `ruling:` while the ledger says provisional; the token keeps the grammar's plain `ruling:` and an indented prose note under D10 marks it provisional
+- hit fixed 2026-12-11 — (propagation-auditor) Verification read as if file and API tests existed; now names them as new
+- hit fixed 2026-12-11 — (propagation-auditor) Verification's dev run against the deployed worker conflicted with D14's local topology; Verification states it runs once before D14's production change
+- hit fixed 2026-12-11 — (propagation-auditor) the ledger line for the D10 fix claimed the token itself was marked provisional; the line now describes the prose note that landed
+- hit dismissed 2026-12-11 — (propagation-auditor) D10's withdrawal carries `ruling:` though a stand-in decided it; counter: the register grammar has no provisional withdrawal token, the developer delegated every process decision to the session in writing on 2026-12-11, and the prose note under D10 plus this ledger's `provisional:` line route it to the provisional batch
 - signal 2026-12-11 — another round is worth it only as a diff-scoped check of the F1 and F2 dispositions
