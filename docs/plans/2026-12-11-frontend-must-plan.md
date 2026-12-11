@@ -1,7 +1,7 @@
 ---
 ticket: none
 date: 2026-12-11
-status: approved
+status: implemented
 adversary: concerns
 spec: ../specs/2026-12-11-frontend-must-spec.md
 branch: feature/frontend-must
