@@ -1,4 +1,5 @@
 header {
+  padding-block: var(--pico-spacing);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -8,6 +9,11 @@ header button {
   width: auto;
 }
 
+.empty {
+  display: grid;
+  justify-items: center;
+  padding-top: 10vh;
+}
 .empty > * {
   max-width: 520px;
 }
@@ -48,4 +54,10 @@ header button {
   .split {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* Pico's focus shadow is faint; the brief requires keyboard use with readable contrast. */
+:focus-visible {
+  outline: 3px solid var(--pico-primary);
+  outline-offset: 2px;
 }
