@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AppError, MESSAGES } from '../lib/errors';
+import { MAX_BODY_CHARS } from '../lib/schema';
 import { analyze } from './analyze';
 
 const valid = {
@@ -76,6 +77,16 @@ describe('analyze', () => {
     expect(error).toBeInstanceOf(AppError);
     expect((error as AppError).message).toBe(message);
     expect((error as AppError).retryable).toBe(retryable);
+  });
+
+  it('rejects a too-long text without sending it', async () => {
+    const fetchMock = stubFetch(Response.json(valid));
+    const error = await analyze({
+      ...input,
+      text: 'a'.repeat(MAX_BODY_CHARS),
+    }).catch((e: unknown) => e);
+    expect((error as AppError).message).toBe(MESSAGES.tooLong);
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it('maps a network failure', async () => {

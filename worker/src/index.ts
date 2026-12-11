@@ -1,5 +1,9 @@
 import { z } from 'zod';
-import { analysisSchema, type Analysis } from '../../src/lib/schema';
+import {
+  analysisSchema,
+  MAX_BODY_CHARS,
+  type Analysis,
+} from '../../src/lib/schema';
 
 interface Env {
   GEMINI_API_KEY: string;
@@ -10,7 +14,6 @@ interface Env {
   LIMITER: RateLimit;
 }
 
-const MAX_BODY_CHARS = 600_000;
 // Both attempts share one budget that fits the brief's 30 s limit.
 const GEMINI_BUDGET_MS = 24_000;
 
@@ -162,6 +165,9 @@ export default {
       return json({ error: 'rate_limited' }, 429, cors);
     }
 
+    // Reject before reading: one UTF-16 char is at most 3 UTF-8 bytes.
+    if (Number(request.headers.get('Content-Length')) > MAX_BODY_CHARS * 3)
+      return json({ error: 'too_large' }, 413, cors);
     const body = await request.text();
     if (body.length > MAX_BODY_CHARS)
       return json({ error: 'too_large' }, 413, cors);
