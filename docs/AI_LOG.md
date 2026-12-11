@@ -41,7 +41,8 @@
   carries a `reason` (no secrets).
 - **Timeouts sized on a short test.** The first limit (13 s per Gemini call)
   came from a one-paragraph contract; the 12-page test PDF needs 11–16 s and
-  timed out. Fixed: both attempts share one 27 s budget.
+  timed out. Fixed: both attempts share one 24 s budget, and running out of it
+  says so instead of "invalid AI response".
 - **Quota not considered.** Repeated tests used up the free Gemini quota of
   the main model, and the app reported it as "invalid AI response". Fixed:
   Gemini's 429 is shown as "too many requests", and the retry uses a fallback
