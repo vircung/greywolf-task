@@ -1,5 +1,8 @@
 import { z } from 'zod';
 
+// Request body cap shared by the client and the worker (about 300 pages).
+export const MAX_BODY_CHARS = 600_000;
+
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
 export const analysisSchema = z.object({

@@ -147,4 +147,3 @@ npm run worker:deploy
   layouts.
 - The per-IP rate limit is per Cloudflare location, so it is approximate; CORS
   stops other websites, not scripts that forge the `Origin` header.
-- No history of past analyses.

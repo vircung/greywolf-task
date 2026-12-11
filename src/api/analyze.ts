@@ -1,5 +1,5 @@
 import { AppError, MESSAGES } from '../lib/errors';
-import { analysisSchema, type Analysis } from '../lib/schema';
+import { analysisSchema, MAX_BODY_CHARS, type Analysis } from '../lib/schema';
 
 // Only a too-long document is final; every other failure may pass on retry.
 const STATUS_ERRORS: Record<number, AppError> = {
@@ -14,12 +14,15 @@ export async function analyze(input: {
   fileName: string;
   pages: number;
 }): Promise<Analysis> {
+  const body = JSON.stringify(input);
+  // Same check as the worker's, so a too-long document is not uploaded first.
+  if (body.length > MAX_BODY_CHARS) throw new AppError(MESSAGES.tooLong);
   let response: Response;
   try {
     response = await fetch(`${import.meta.env.VITE_API_URL}/analyze`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(input),
+      body,
     });
   } catch {
     throw new AppError(MESSAGES.network, true);
