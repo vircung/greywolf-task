@@ -57,7 +57,7 @@ export function App() {
     <>
       <header className="container">
         <strong>PDF Insight</strong>
-        {(state.kind === 'result' || state.kind === 'error') && (
+        {state.kind === 'result' && (
           <button type="button" className="outline secondary" onClick={reset}>
             Wybierz inny plik
           </button>
