@@ -2,6 +2,7 @@
 ticket: none
 date: 2026-12-11
 status: draft
+adversary: concerns
 spec: ../specs/2026-12-11-frontend-must-spec.md
 branch: feature/frontend-must
 base: main
@@ -81,17 +82,17 @@ Messages (`MESSAGES` keys → exact text):
 
 **Interfaces:**
 - Consumes: `AppError`, `MESSAGES` (Task 1).
-- Produces: `joinTextItems(items: { str?: string; hasEOL?: boolean }[]): string`; `extractText(file: File): Promise<{ text: string; pages: number }>`.
+- Produces: `joinTextItems(items: readonly (TextItem | TextMarkedContent)[]): string` (types via `import type { TextItem, TextMarkedContent } from 'pdfjs-dist/types/src/display/api'`, the package does not re-export them); `extractText(file: File): Promise<{ text: string; pages: number }>`.
 
 **Realizes:** D2, D3
 
-- [ ] **Step 1: Write the failing tests** for `joinTextItems`:
-  - `joins items without a separator` — `[{ str: 'wy' }, { str: 'łą' }, { str: 'cznie' }]` → `'wyłącznie'`.
-  - `adds a line break after hasEOL` — `[{ str: 'a', hasEOL: true }, { str: 'b' }]` → `'a\nb'`.
-  - `skips items without str` (marked-content items) — `[{ str: 'a' }, {}, { str: 'b' }]` → `'ab'`.
-  - `returns empty for whitespace only` — `[{ str: ' ', hasEOL: true }]` → `''` (result is trimmed).
+- [ ] **Step 1: Write the failing tests** for `joinTextItems`; build items with `const t = (str: string, hasEOL = false) => ({ str, hasEOL }) as TextItem` and a marked-content item `{ type: 'beginMarkedContent' } as TextMarkedContent`:
+  - `joins items without a separator` — `[t('wy'), t('łą'), t('cznie')]` → `'wyłącznie'`.
+  - `adds a line break after hasEOL` — `[t('a', true), t('b')]` → `'a\nb'`.
+  - `skips marked-content items` — `[t('a'), marked, t('b')]` → `'ab'`.
+  - `returns empty for whitespace only` — `[t(' ', true)]` → `''` (result is trimmed).
 - [ ] **Step 2: Run `npx vitest run src/lib/pdf.test.ts`**; record the failure.
-- [ ] **Step 3: Implement.** `joinTextItems` maps `(str ?? '') + (hasEOL ? '\n' : '')`, joins with `''`, trims. `extractText`: `import { getDocument, GlobalWorkerOptions } from 'pdfjs-dist'`, `import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'`, set `GlobalWorkerOptions.workerSrc = workerUrl` once at module level; load with `getDocument({ data: await file.arrayBuffer() }).promise`; any load error → `throw new AppError(MESSAGES.unreadable)`; join pages with `'\n'`; empty text → `throw new AppError(MESSAGES.noText)`; return `{ text, pages: doc.numPages }`. `extractText` is checked in the browser (Task 7), not in Vitest.
+- [ ] **Step 3: Implement.** `joinTextItems` maps `'str' in item ? item.str + (item.hasEOL ? '\n' : '') : ''`, joins with `''`, trims. `extractText`: `import { getDocument, GlobalWorkerOptions } from 'pdfjs-dist'`, `import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'`, set `GlobalWorkerOptions.workerSrc = workerUrl` once at module level; load with `getDocument({ data: await file.arrayBuffer() }).promise`; any load error → `throw new AppError(MESSAGES.unreadable)`; join pages with `'\n'` and trim the result; empty text → `throw new AppError(MESSAGES.noText)`; return `{ text, pages: doc.numPages }`. `extractText` is checked in the browser (Task 7), not in Vitest.
 - [ ] **Step 4: Run `npx vitest run src/lib/pdf.test.ts`** → 4 passed; `mise run check`; `npm run build` succeeds (the `?url` import resolves).
 - [ ] **Step 5: Commit** `feat: extract PDF text with pdf.js`.
 
@@ -108,7 +109,7 @@ Messages (`MESSAGES` keys → exact text):
 **Realizes:** D4, D5, D6
 
 - [ ] **Step 1: Write the failing tests.** Stub `fetch` with `vi.stubGlobal('fetch', vi.fn(...))`; reuse the valid object from `src/lib/schema.test.ts` (copy it as a fixture constant in the test):
-  - `posts text, fileName and pages to VITE_API_URL/analyze` — assert the URL ends with `/analyze`, method `POST`, JSON body has exactly those three keys.
+  - `posts text, fileName and pages to VITE_API_URL/analyze` — `vi.stubEnv('VITE_API_URL', 'http://x')`, assert the URL equals `'http://x/analyze'`, method `POST`, JSON body has exactly those three keys.
   - `returns the validated analysis` on 200 with the valid object.
   - `rejects an invalid 200 body` (`{ summary: 'x' }`) → `AppError` with `MESSAGES.invalidAi`.
   - status → message, one `it.each` row each: 413 → `tooLong`, 429 → `rateLimited`, 502 → `invalidAi`, 500 → `network`, 403 → `network`.
@@ -131,9 +132,10 @@ Messages (`MESSAGES` keys → exact text):
 
 - [ ] **Step 1: Write the failing tests:**
   - `formats PLN in Polish` — `formatAmount(12500, 'PLN')` equals `new Intl.NumberFormat('pl-PL', { style: 'currency', currency: 'PLN' }).format(12500)` and contains `12` and `500,00`.
+  - `returns an impossible date unchanged` — `formatDate('2026-13-01')` → `'2026-13-01'`.
   - `formats a date without shifting the day` — run with `process.env.TZ` irrelevant: `formatDate('2026-10-01')` → `'1 października 2026'`.
 - [ ] **Step 2: Run `npx vitest run src/lib/format.test.ts`**; record the failure.
-- [ ] **Step 3: Implement** with `Intl.NumberFormat('pl-PL', { style: 'currency', currency })` and `Intl.DateTimeFormat('pl-PL', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })` on `new Date(iso)`.
+- [ ] **Step 3: Implement** with `Intl.NumberFormat('pl-PL', { style: 'currency', currency })` and `Intl.DateTimeFormat('pl-PL', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })` on `new Date(iso)`; an invalid date (`Number.isNaN(date.getTime())`) returns `iso` unchanged.
 - [ ] **Step 4: Run** → pass; run once more as `TZ=America/Los_Angeles npx vitest run src/lib/format.test.ts` → pass; `mise run check`.
 - [ ] **Step 5: Commit** `feat: format amounts and dates for Polish display`.
 
@@ -181,7 +183,8 @@ Messages (`MESSAGES` keys → exact text):
 - [ ] **Step 1:** `npm run dev` with `.env` pointing at the deployed worker (production still allows `http://localhost:5173`; Task 8 removes it afterwards).
 - [ ] **Step 2:** In Playwright upload `docs/brief/Test_PDF_Insight_umowa_14-2026.pdf`: result under 30 s (measure); summary has 3–5 sentences in Polish and contains neither "nieważna" nor "1 PLN"; download the JSON and check it equals the `<pre>` text and passes `analysisSchema`.
 - [ ] **Step 3:** Error paths: a `.txt` file renamed to `.pdf` → `MESSAGES.unreadable` with "Spróbuj ponownie" and "Nowy plik"; a `.txt` file → `MESSAGES.notPdf` with no retry button; "Nowy plik" returns to the empty state; with the network blocked in Playwright (`route.abort()` on `/analyze`) → `MESSAGES.network`, "Spróbuj ponownie" succeeds once the route is unblocked.
-- [ ] **Step 3b:** Scanned-PDF path: write a one-page PDF with no text operators (a blank page) to the scratchpad and upload it → `MESSAGES.noText`.
+- [ ] **Step 3b:** Scanned-PDF path: write a two-page PDF with no text operators (two blank pages) to the scratchpad and upload it → `MESSAGES.noText` (two pages, so a page separator alone cannot pass as text).
+- [ ] **Step 3c:** Drag and drop: with `browser_evaluate`, dispatch `dragover` and `drop` on the zone with a `DataTransfer` holding the test PDF and a second file → the test PDF alone is analysed and the page URL does not change.
 - [ ] **Step 4:** 360 px screenshots of result and error; keyboard-only path (Tab, Enter) from "Wybierz plik" to "Pobierz JSON".
 - [ ] **Step 5:** Save the 1280 px result screenshot as `docs/screenshot.png`.
 
@@ -204,5 +207,20 @@ Messages (`MESSAGES` keys → exact text):
 **Realizes:** D15
 
 - [ ] **Step 1:** Update README and AI log; commit `docs: add screenshot and update README and AI log`.
-- [ ] **Step 2:** Push, open the PR to `main`, merge without squash; wait for the `deploy` workflow to succeed.
+- [ ] **Step 2:** `gh variable list` shows `VITE_API_URL` set to `https://greywolf-worker.vircung.com`; push, open the PR to `main`, merge without squash; wait for the `deploy` workflow to succeed.
 - [ ] **Step 3:** In Playwright open `https://vircung.github.io/greywolf-task/`, follow the redirect to HTTPS, upload the test PDF, result under 30 s.
+
+## Review rounds
+
+### 2026-12-11 — plan-adversary, claude-sonnet-5-5, concerns (round 1, full-document)
+
+- hit fixed 2026-12-11 — (propagation-auditor) `joinTextItems` as prescribed concatenated `undefined` for items without `str`; Task 2 now reads `'str' in item`
+- hit fixed 2026-12-11 — (propagation-auditor) Task 5 heading lacked the mockup's no-break space; Task 5 names `\u00a0`
+- hit fixed 2026-12-11 — (propagation-auditor) Review Focus claimed a scanned-PDF browser check Task 7 did not have; Task 7 gained step 3b
+- fixed 2026-12-11 — [Important] `joinTextItems`' weak parameter type rejects pdf.js `TextItem | TextMarkedContent`, failing `tsc`; license: Global Constraints ("Each task ends green on `mise run check`"); Task 2 types the parameter with pdf.js's own types and builds test items from them
+- fixed 2026-12-11 — [Important] pages joined with `'\n'` let a multi-page scan pass the empty check, and the one-page check could not fail; license: spec D3; Task 2 trims the joined text, step 3b uses two blank pages
+- fixed 2026-12-11 — [Important] nothing exercises drag and drop or the first-file rule; license: spec D1 and the plan's Review Focus; Task 7 gained step 3c
+- fixed 2026-12-11 — [Minor] the URL assertion passes with `VITE_API_URL` unset; license: plan-authoring class 1; Task 3 stubs the env and asserts the full URL
+- fixed 2026-12-11 — [Minor] the production build depends on the `VITE_API_URL` repository variable nobody confirms; license: Task 9's own production check; Task 9 step 2 lists the variable first
+- fixed 2026-12-11 — [Minor] `formatDate` throws on a schema-valid impossible date and blanks the app; provisional: 2026-12-11 (stand-in session); `formatDate` returns the raw string for an invalid date, with a test
+- signal 2026-12-11 — proceed once findings 1–3 are fixed; a second round only as a diff-scoped check, or skipped given the 24-hour budget
