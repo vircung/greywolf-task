@@ -23,6 +23,17 @@
 5. "Can we set the thinking level?" Claude added an optional
    `GEMINI_THINKING_LEVEL` and compared models and levels on the same input.
 
+### Frontend: mockups and CSS framework
+
+6. "Prepare frontend mockups, show a few directions, which CSS framework?"
+   Claude built three static HTML mockups (`docs/mockups/`), checked them with
+   Playwright screenshots: A "Marginalia" (summary as reading text, data as
+   margin notes), B "Two views" (human-readable data next to the JSON),
+   C "One gesture" (whole screen as the drop zone). I picked B.
+7. "Purecss, Bulma, daisyUI, Material UI or Pico?" Claude compared them for a
+   single minimalist view; I chose Pico CSS (classless, accessible defaults,
+   dark mode). Mockup B was redone on Pico (`docs/mockups/b-pico.html`).
+
 ## Where the AI got it wrong
 
 - **Outdated model name.** Claude picked `gemini-2.5-flash` from memory; the
@@ -38,5 +49,11 @@
   date"). I pointed to `gemini-4-hydrogen` and its thinking levels; it was
   correct on the same input and is on the free API tier. Now
   `gemini-4-hydrogen` with thinking level `medium`.
+- **Fighting the framework.** On Pico, Claude overrode its responsive font
+  scale and border radius to match the plain-CSS mockup pixel for pixel. I
+  decided to keep Pico's defaults and adjust later only if needed.
+- **Mockup bugs.** An invalid `font` shorthand left buttons in the browser's
+  default font, and the "New file" button showed on the empty screen; both were
+  caught on the screenshots.
 - **Overly broad login.** Default `wrangler login` asks for nearly every scope
   (KV, D1, Pages, AI…). Caught before approving; logged in with three scopes.
