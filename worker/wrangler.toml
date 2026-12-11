@@ -9,7 +9,7 @@ routes = [{ pattern = "greywolf-worker.vircung.com", custom_domain = true }]
 ALLOWED_ORIGINS = "https://vircung.github.io,https://www.vircung.com"
 GEMINI_MODEL = "gemini-4-hydrogen"
 GEMINI_THINKING_LEVEL = "medium"
-# Used for the retry when the main model answers 429 (free-tier quota spent).
+# Used for the retry when the main model answers 429 (quota spent) or 503 (overloaded).
 GEMINI_FALLBACK_MODEL = "gemini-3.5-flash-lite"
 
 # Per-client request limit (keyed by IP).
