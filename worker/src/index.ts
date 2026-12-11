@@ -12,7 +12,7 @@ interface Env {
 
 const MAX_BODY_CHARS = 200_000;
 // Both attempts share one budget that fits the brief's 30 s limit.
-const GEMINI_BUDGET_MS = 27_000;
+const GEMINI_BUDGET_MS = 24_000;
 
 const requestSchema = z.object({
   text: z.string().min(1),
@@ -101,6 +101,7 @@ async function analyze(
   let reason = 'unknown';
   const deadline = Date.now() + GEMINI_BUDGET_MS;
   for (let attempt = 0; attempt < 2; attempt++) {
+    if (Date.now() >= deadline) break;
     // When the main model's quota is spent, the retry goes to the fallback model (its default thinking).
     const fallback = reason === 'gemini_http_429' && env.GEMINI_FALLBACK_MODEL;
     try {
@@ -112,8 +113,14 @@ async function analyze(
         deadline,
       );
       // fileName and pages are known facts, never left to the model.
-      if (typeof raw === 'object' && raw !== null && 'document' in raw) {
-        Object.assign(raw.document as object, {
+      if (
+        typeof raw === 'object' &&
+        raw !== null &&
+        'document' in raw &&
+        typeof raw.document === 'object' &&
+        raw.document !== null
+      ) {
+        Object.assign(raw.document, {
           fileName: req.fileName,
           pages: req.pages,
         });
@@ -167,6 +174,9 @@ export default {
     // Gemini's own quota (free tier) is the same situation for the user as our limit.
     if (result === 'gemini_http_429') {
       return json({ error: 'rate_limited', reason: result }, 429, cors);
+    }
+    if (result === 'gemini_timeout') {
+      return json({ error: 'timeout', reason: result }, 504, cors);
     }
     if (typeof result === 'string') {
       return json({ error: 'invalid_ai_response', reason: result }, 502, cors);

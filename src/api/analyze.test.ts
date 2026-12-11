@@ -66,6 +66,7 @@ describe('analyze', () => {
     [413, MESSAGES.tooLong],
     [429, MESSAGES.rateLimited],
     [502, MESSAGES.invalidAi],
+    [504, MESSAGES.timeout],
     [500, MESSAGES.network],
     [403, MESSAGES.network],
   ])('maps status %i to its message', async (status, message) => {

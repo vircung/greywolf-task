@@ -5,6 +5,7 @@ const STATUS_MESSAGES: Record<number, string> = {
   413: MESSAGES.tooLong,
   429: MESSAGES.rateLimited,
   502: MESSAGES.invalidAi,
+  504: MESSAGES.timeout,
 };
 
 export async function analyze(input: {
