@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PDF Insight — A. Marginalia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #F7F8FA; --ink: #1C2B4A; --muted: #5B6578; --rule: #D9DEE7;
+    --amount: #0E7C66; --date: #9A5B00; --org: #4B4FC4;
+    --serif: 'Literata', Georgia, serif; --sans: 'IBM Plex Sans', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 var(--sans); }
+  header { display: flex; justify-content: space-between; align-items: center; padding: 20px 32px; }
+  .brand { font-weight: 600; }
+  button, .btn { font: 500 15px var(--sans); padding: 10px 16px; border-radius: 6px; border: 1px solid var(--ink); background: transparent; color: var(--ink); cursor: pointer; }
+  .btn-primary { background: var(--ink); color: #fff; }
+  button:focus-visible { outline: 3px solid var(--org); outline-offset: 2px; }
+  main { max-width: 1120px; margin: 0 auto; padding: 24px 32px 64px; }
+  .notice { color: var(--muted); font-size: 14px; }
+
+  /* empty */
+  .drop { margin: 10vh auto 0; max-width: 640px; text-align: center; }
+  .drop h1 { font: 600 44px/1.15 var(--serif); margin: 0 0 12px; }
+  .drop p { color: var(--muted); margin: 0 0 32px; }
+  .zone { border: 2px dashed var(--rule); border-radius: 12px; padding: 56px 24px; background: #fff; }
+  .zone strong { display: block; font-size: 18px; margin-bottom: 6px; }
+
+  /* result */
+  .file { color: var(--muted); font-size: 14px; margin-bottom: 8px; }
+  .grid { display: grid; grid-template-columns: minmax(0, 62ch) 1fr; gap: 64px; }
+  h1.title { font: 600 40px/1.15 var(--serif); margin: 0 0 24px; }
+  .summary { font: 400 20px/1.65 var(--serif); margin: 0 0 32px; }
+  mark { background: none; color: inherit; border-bottom: 2px solid; padding-bottom: 1px; }
+  mark.a { border-color: var(--amount); } mark.d { border-color: var(--date); } mark.o { border-color: var(--org); }
+  h2 { font: 600 15px var(--sans); margin: 0 0 8px; }
+  .points { font: 17px/1.6 var(--serif); padding-left: 1.2em; margin: 0; }
+  .points li { margin-bottom: 6px; }
+  aside { border-left: 1px solid var(--rule); padding-left: 32px; font-size: 15px; }
+  aside section { margin-bottom: 28px; }
+  aside h2 { display: flex; align-items: center; gap: 8px; }
+  aside h2::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
+  aside ul { list-style: none; padding: 0; margin: 0; }
+  aside li { margin-bottom: 8px; }
+  aside .ctx { display: block; color: var(--muted); font-size: 14px; }
+  .val { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .empty-val { color: var(--muted); font-style: italic; }
+  .tags { color: var(--muted); }
+  .actions { display: flex; gap: 12px; align-items: center; margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--rule); }
+  details { margin-top: 16px; }
+  summary { cursor: pointer; color: var(--muted); }
+  pre { background: #fff; border: 1px solid var(--rule); border-radius: 8px; padding: 16px; overflow: auto; font-size: 13px; }
+
+  [data-view] { display: none; } body[data-show="empty"] [data-view="empty"], body[data-show="result"] [data-view="result"] { display: block; }
+  @media (max-width: 760px) {
+    header, main { padding-left: 16px; padding-right: 16px; }
+    .grid { grid-template-columns: 1fr; gap: 32px; }
+    aside { border-left: 0; padding-left: 0; border-top: 1px solid var(--rule); padding-top: 24px; }
+    h1.title, .drop h1 { font-size: 30px; } .summary { font-size: 18px; }
+  }
+</style>
+</head>
+<body data-show="result">
+<header>
+  <span class="brand">PDF Insight</span>
+  <button data-view="result">Analizuj inny plik</button>
+</header>
+
+<main data-view="empty">
+  <div class="drop">
+    <h1>Przeczytamy PDF za Ciebie</h1>
+    <p>Dostaniesz streszczenie, najważniejsze kwoty, daty i strony dokumentu.</p>
+    <div class="zone">
+      <strong>Przeciągnij tu plik PDF</strong>
+      <span class="notice">lub</span>
+      <p style="margin:12px 0 0"><button class="btn-primary btn">Wybierz plik</button></p>
+      <p class="notice" style="margin:16px 0 0">Tylko PDF z warstwą tekstową, do 10 MB.</p>
+    </div>
+    <p class="notice" style="margin-top:16px">Treść pliku jest wysyłana do zewnętrznego API AI (Google Gemini).</p>
+  </div>
+</main>
+
+<main data-view="result">
+  <p class="file">umowa-serwisowa-14-2026.pdf, 4 strony, umowa z 1 września 2026</p>
+  <div class="grid">
+    <article>
+      <h1 class="title">Umowa serwisowa nr 14/2026</h1>
+      <p class="summary">Umowa zawarta między <mark class="o">Przykład sp. z o.o.</mark> a <mark class="o">Testowa S.A.</mark> określa zasady serwisu infrastruktury IT przez 12 miesięcy. Miesięczne wynagrodzenie wynosi <mark class="a">12 500,00 PLN</mark> netto, płatne do <mark class="d">1 października 2026</mark>. Dostawca gwarantuje dostępność na poziomie 99,9% i czas reakcji do 4 godzin. Każda ze stron może wypowiedzieć umowę z trzymiesięcznym okresem wypowiedzenia.</p>
+      <h2>Najważniejsze punkty</h2>
+      <ul class="points">
+        <li>Okres obowiązywania: 12 miesięcy od 1 września 2026.</li>
+        <li>SLA 99,9%, czas reakcji do 4 godzin w dni robocze.</li>
+        <li>Kara umowna 2% wynagrodzenia za każdy dzień przestoju ponad SLA.</li>
+        <li>Wypowiedzenie z trzymiesięcznym okresem.</li>
+      </ul>
+    </article>
+    <aside>
+      <section style="--c: var(--amount)"><h2>Kwoty</h2><ul>
+        <li><span class="val">12 500,00 PLN</span><span class="ctx">wynagrodzenie miesięczne netto</span></li>
+        <li><span class="val">2%</span><span class="ctx">kara umowna za dzień przestoju</span></li></ul></section>
+      <section style="--c: var(--date)"><h2>Terminy</h2><ul>
+        <li><span class="val">1 września 2026</span><span class="ctx">zawarcie umowy</span></li>
+        <li><span class="val">1 października 2026</span><span class="ctx">termin płatności</span></li></ul></section>
+      <section style="--c: var(--org)"><h2>Strony</h2><ul>
+        <li>Przykład sp. z o.o.</li><li>Testowa S.A.</li></ul></section>
+      <section style="--c: var(--muted)"><h2>Osoby</h2><p class="empty-val" style="margin:0">Dokument nie wymienia osób.</p></section>
+      <section style="--c: var(--rule)"><h2>Słowa kluczowe</h2><p class="tags" style="margin:0">serwis, SLA, infrastruktura IT, kara umowna</p></section>
+    </aside>
+  </div>
+  <div class="actions">
+    <button class="btn btn-primary">Pobierz JSON</button>
+    <span class="notice">Plik zgodny ze schematem wyniku.</span>
+  </div>
+  <details><summary>Pokaż JSON</summary><pre>{
+  "document": { "fileName": "umowa-serwisowa-14-2026.pdf", "pages": 4, "language": "pl", "type": "umowa", ... }
+}</pre></details>
+</main>
+<script>document.body.dataset.show = location.hash.slice(1) || 'result';</script>
+</body>
+</html>

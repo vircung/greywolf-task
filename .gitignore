@@ -13,3 +13,6 @@ mise.local.toml
 # Cloudflare Workers local secrets and state
 .dev.vars
 .wrangler/
+
+# Playwright MCP output
+.playwright-mcp/
