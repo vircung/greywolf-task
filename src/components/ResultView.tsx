@@ -25,7 +25,7 @@ function download(json: string, fileName: string) {
   a.href = url;
   a.download = fileName.replace(/\.pdf$/i, '') + '.json';
   a.click();
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url));
 }
 
 export function ResultView({ result }: { result: Analysis }) {

@@ -23,11 +23,16 @@ export async function extractText(
   const pages: string[] = [];
   let numPages: number;
   try {
-    const doc = await getDocument({ data: await file.arrayBuffer() }).promise;
-    numPages = doc.numPages;
-    for (let n = 1; n <= numPages; n++) {
-      const page = await doc.getPage(n);
-      pages.push(joinTextItems((await page.getTextContent()).items));
+    const task = getDocument({ data: await file.arrayBuffer() });
+    try {
+      const doc = await task.promise;
+      numPages = doc.numPages;
+      for (let n = 1; n <= numPages; n++) {
+        const page = await doc.getPage(n);
+        pages.push(joinTextItems((await page.getTextContent()).items));
+      }
+    } finally {
+      await task.destroy();
     }
   } catch {
     throw new AppError(MESSAGES.unreadable);
