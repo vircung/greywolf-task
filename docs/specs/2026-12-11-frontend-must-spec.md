@@ -74,7 +74,8 @@ JSON file that matches the result schema (brief, "Definition of Done").
   partial view.
 - **D6** — Every failure maps to one Polish message: file rejected, PDF
   unreadable, no text layer, document too long (`too_large`), too many
-  requests (`rate_limited`), AI response invalid (`invalid_ai_response`),
+  requests (`rate_limited`), analysis too long (`timeout`), AI response
+  invalid (`invalid_ai_response`),
   network or other error.
 - **D7** — The interface has four states — empty, loading, result, error.
   The error state offers "Spróbuj ponownie", re-running the same file, for
@@ -131,7 +132,10 @@ JSON file that matches the result schema (brief, "Definition of Done").
 - Time: the brief's 24-hour deadline; one review round per document unless
   a round blocks.
 - The whole flow must finish in under 30 seconds for a typical document;
-  the worker caps each Gemini call at 13 s with one retry.
+  the worker gives both Gemini attempts one shared 24 s budget, answers a
+  spent budget with 504 `timeout`, maps Gemini's own 429 to `rate_limited`,
+  and sends the retry after a Gemini 429 to the fallback model
+  `gemini-3.5-flash-lite`.
 - Every line of code must be explainable by the candidate: the smallest
   code that meets the brief, no abstractions for later.
 - Standards from the brief: TypeScript strict, no `any`, no `console.log`,
@@ -190,3 +194,7 @@ JSON file that matches the result schema (brief, "Definition of Done").
 - signal 2026-12-11 — stop: one Minor finding, no further architect round needed
 
 The chain debt of this diff-scoped LGTM is discharged by the session standing in for the developer (provisional): an integrity audit or a full-document round would cost time the 24-hour deadline does not leave, and round 2 found one Minor issue.
+
+### 2026-12-11 — fix from Task 7 (end-to-end check) and the final branch review
+
+- fixed 2026-12-11 — the 13 s per-call cap timed out on the 12-page test PDF (11–16 s) and Gemini's free-tier 429 surfaced as "invalid AI response"; provisional: 2026-12-11 (stand-in session); Constraints now state the shared 24 s budget, D6 lists the timeout message, the 504 `timeout`, the 429 mapping and the fallback model

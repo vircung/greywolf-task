@@ -54,9 +54,11 @@ Git history.
 - **Model:** `gemini-4-hydrogen` with thinking level `medium` — on the free API
   tier, and on a short contract it added no facts to the summary, unlike
   `gemini-3.5-flash-lite`. When its free-tier quota is spent (HTTP 429), the
-  retry goes to `gemini-3.5-flash-lite`.
-- **30 s budget:** both Gemini attempts share one 27 s budget. A 12-page
-  contract takes about 11–16 s end to end.
+  retry goes to `gemini-3.5-flash-lite`: a lower-quality answer, still
+  validated against the schema, is better for the demo than no answer.
+- **30 s budget:** both Gemini attempts share one 24 s budget, leaving room for
+  text extraction and the network. A 12-page contract takes about 11–16 s end
+  to end; past the budget the app says the analysis took too long.
 - **Errors:** every failure maps to one Polish message; failures after the
   file was accepted offer "Spróbuj ponownie", and "Nowy plik" always returns
   to the start.
@@ -128,7 +130,8 @@ npm run worker:deploy
 - Long documents are sent whole, up to 200 000 characters of request body;
   there is no chunking.
 - The free Gemini tier has a small quota. When both models are out of quota
-  the app shows "Za dużo zapytań" and the user has to wait.
+  the app shows "Za dużo zapytań" and the user has to wait — up to a day if
+  the daily quota is spent.
 - pdf.js can return text in a different order than it appears on complex
   layouts.
 - The per-IP rate limit is per Cloudflare location, so it is approximate; CORS
