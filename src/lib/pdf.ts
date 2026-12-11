@@ -20,18 +20,19 @@ export function joinTextItems(
 export async function extractText(
   file: File,
 ): Promise<{ text: string; pages: number }> {
-  let doc;
+  const pages: string[] = [];
+  let numPages: number;
   try {
-    doc = await getDocument({ data: await file.arrayBuffer() }).promise;
+    const doc = await getDocument({ data: await file.arrayBuffer() }).promise;
+    numPages = doc.numPages;
+    for (let n = 1; n <= numPages; n++) {
+      const page = await doc.getPage(n);
+      pages.push(joinTextItems((await page.getTextContent()).items));
+    }
   } catch {
     throw new AppError(MESSAGES.unreadable);
   }
-  const pages: string[] = [];
-  for (let n = 1; n <= doc.numPages; n++) {
-    const page = await doc.getPage(n);
-    pages.push(joinTextItems((await page.getTextContent()).items));
-  }
   const text = pages.join('\n').trim();
   if (!text) throw new AppError(MESSAGES.noText);
-  return { text, pages: doc.numPages };
+  return { text, pages: numPages };
 }
