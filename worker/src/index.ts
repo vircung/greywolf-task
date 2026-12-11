@@ -33,7 +33,8 @@ Reply with JSON only, exactly in this shape:
   "keywords": []
 }
 Rules: keys in English, values in the document's language (except "type", which uses the listed values).
-Use only facts stated in the document. Missing information is null or []. Never guess.`;
+Use only facts stated in the document. Missing information is null or []. Never guess.
+"amounts" are the money terms of the document itself (prices, fees, totals, payments, penalties); leave out registration data of the parties such as share capital.`;
 
 function corsHeaders(origin: string): HeadersInit {
   return {

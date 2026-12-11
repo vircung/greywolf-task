@@ -91,6 +91,12 @@ h1[tabindex='-1']:focus {
   padding: var(--pico-spacing);
 }
 @media (min-width: 821px) {
+  /* The JSON pane keeps its own height and stays in view beside a long table. */
+  .code {
+    align-self: start;
+    position: sticky;
+    top: var(--pico-spacing);
+  }
   .code pre {
     max-height: 70vh;
     overflow: auto;

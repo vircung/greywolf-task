@@ -61,6 +61,10 @@
   for errors that can never pass, the download button sat 11 000 px down on a
   phone, focus was lost after every step and a PDF dropped outside the zone
   replaced the app. Fixed in one pass of quick wins.
+- **Every number counted as an amount.** The first prompt let the model list
+  every amount in the PDF, 44 on the test contract, starting with the parties'
+  share capital. The prompt now asks for the document's own money terms; the
+  same contract gives 16, contract value first.
 - **Fighting the framework.** On the Pico mockup Claude overrode Pico's font
   scale and radius to match the plain-CSS mockup; I decided to keep Pico's
   defaults.
