@@ -57,9 +57,14 @@ Requires [mise](https://mise.jdx.dev/).
 ```sh
 mise install        # Node and TypeScript from mise.toml
 mise run install    # npm ci
-cp .env.example .env
-mise run dev        # Vite dev server
+cp .env.example .env                              # points the app at the local worker
+cp worker/.dev.vars.example worker/.dev.vars      # put your own GEMINI_API_KEY here
+npm run worker:dev  # local worker on port 8787 (separate terminal)
+mise run dev        # Vite dev server on port 5173
 ```
+
+The deployed worker accepts only the demo origins, so local development runs
+against the local worker with your own Gemini key.
 
 | Task                 | What it does                              |
 | -------------------- | ----------------------------------------- |

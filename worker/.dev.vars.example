@@ -1,2 +1,4 @@
 # Copy to .dev.vars for `wrangler dev`. In production use `wrangler secret put GEMINI_API_KEY`.
 GEMINI_API_KEY=
+# Lets the local Vite dev server call the local worker (production allows only the demo origins).
+ALLOWED_ORIGINS=http://localhost:5173
