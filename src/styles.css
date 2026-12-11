@@ -1,0 +1,41 @@
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+header button {
+  margin: 0;
+  width: auto;
+}
+
+.empty > * {
+  max-width: 520px;
+}
+.zone {
+  border: 1.5px dashed var(--pico-primary);
+  border-radius: 16px;
+  padding: 32px;
+}
+.zone .row {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.zone button {
+  margin: 0;
+}
+
+.split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.code {
+  background: var(--pico-code-background-color);
+}
+@media (max-width: 820px) {
+  .split {
+    grid-template-columns: 1fr;
+  }
+}
