@@ -121,14 +121,6 @@ article[role='alert'] button {
   width: 100%;
   margin-top: var(--pico-spacing);
 }
-section ul {
-  padding: 0;
-  list-style: none;
-}
-section li button {
-  width: 100%;
-  text-align: left;
-}
 .history h2 {
   font-size: 1.25rem;
 }

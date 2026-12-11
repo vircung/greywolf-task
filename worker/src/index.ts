@@ -181,6 +181,10 @@ export default {
     if (result === 'gemini_timeout') {
       return json({ error: 'timeout', reason: result }, 504, cors);
     }
+    // Gemini itself failing (e.g. 503 overloaded on both models) is not an invalid answer.
+    if (typeof result === 'string' && /^gemini_http_5/.test(result)) {
+      return json({ error: 'upstream_unavailable', reason: result }, 503, cors);
+    }
     if (typeof result === 'string') {
       return json({ error: 'invalid_ai_response', reason: result }, 502, cors);
     }
