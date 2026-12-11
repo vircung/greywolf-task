@@ -22,7 +22,11 @@ export function App() {
     setState({ kind: 'loading' });
     try {
       const { text, pages } = await extractText(file);
-      const result = await analyze({ text, fileName: file.name, pages });
+      const result = await analyze({
+        text,
+        fileName: file.name.slice(0, 255),
+        pages,
+      });
       setState({ kind: 'result', result });
     } catch (e) {
       const message = e instanceof AppError ? e.message : MESSAGES.network;
