@@ -5,13 +5,14 @@ interface Env {
   GEMINI_API_KEY: string;
   GEMINI_MODEL: string;
   GEMINI_THINKING_LEVEL?: string;
+  GEMINI_FALLBACK_MODEL?: string;
   ALLOWED_ORIGINS: string;
   LIMITER: RateLimit;
 }
 
 const MAX_BODY_CHARS = 200_000;
-// Two attempts must fit the brief's 30 s budget.
-const GEMINI_TIMEOUT_MS = 13_000;
+// Both attempts share one budget that fits the brief's 30 s limit.
+const GEMINI_BUDGET_MS = 27_000;
 
 const requestSchema = z.object({
   text: z.string().min(1),
@@ -54,11 +55,17 @@ function json(
   });
 }
 
-async function callGemini(env: Env, text: string): Promise<unknown> {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${env.GEMINI_MODEL}:generateContent`;
+async function callGemini(
+  env: Env,
+  model: string,
+  thinkingLevel: string | undefined,
+  text: string,
+  deadline: number,
+): Promise<unknown> {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
   const res = await fetch(url, {
     method: 'POST',
-    signal: AbortSignal.timeout(GEMINI_TIMEOUT_MS),
+    signal: AbortSignal.timeout(Math.max(deadline - Date.now(), 1)),
     headers: {
       'Content-Type': 'application/json',
       'x-goog-api-key': env.GEMINI_API_KEY,
@@ -72,9 +79,7 @@ async function callGemini(env: Env, text: string): Promise<unknown> {
         responseMimeType: 'application/json',
         temperature: 0,
         // Omitted when unset, so the model's own default applies.
-        ...(env.GEMINI_THINKING_LEVEL && {
-          thinkingConfig: { thinkingLevel: env.GEMINI_THINKING_LEVEL },
-        }),
+        ...(thinkingLevel && { thinkingConfig: { thinkingLevel } }),
       },
     }),
   });
@@ -94,9 +99,18 @@ async function analyze(
 ): Promise<Analysis | string> {
   // Failure reason of the last attempt; contains no secrets, returned to the client.
   let reason = 'unknown';
+  const deadline = Date.now() + GEMINI_BUDGET_MS;
   for (let attempt = 0; attempt < 2; attempt++) {
+    // When the main model's quota is spent, the retry goes to the fallback model (its default thinking).
+    const fallback = reason === 'gemini_http_429' && env.GEMINI_FALLBACK_MODEL;
     try {
-      const raw = await callGemini(env, req.text);
+      const raw = await callGemini(
+        env,
+        fallback || env.GEMINI_MODEL,
+        fallback ? undefined : env.GEMINI_THINKING_LEVEL,
+        req.text,
+        deadline,
+      );
       // fileName and pages are known facts, never left to the model.
       if (typeof raw === 'object' && raw !== null && 'document' in raw) {
         Object.assign(raw.document as object, {
