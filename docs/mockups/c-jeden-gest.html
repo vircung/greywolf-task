@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PDF Insight — C. Jeden gest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg: #E9EDF2; --sheet: #FFFFFF; --ink: #17212B; --muted: #55606D; --line: #D3DAE2; --accent: #0F6E66; --accent-soft: #DCEFEC; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 'Atkinson Hyperlegible', system-ui, sans-serif; }
+  button { font-family: inherit; font-size: 16px; font-weight: 700; padding: 12px 20px; border-radius: 10px; border: 2px solid var(--ink); background: var(--sheet); color: var(--ink); cursor: pointer; }
+  .primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .muted { color: var(--muted); }
+
+  .empty { min-height: 100vh; padding: 16px; }
+  .zone { min-height: calc(100vh - 32px); border: 3px dashed #A9B5C2; border-radius: 24px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 24px; gap: 20px; }
+  .zone h1 { font-size: clamp(48px, 9vw, 112px); line-height: 0.95; margin: 0; letter-spacing: -0.02em; }
+  .zone p { margin: 0; max-width: 46ch; }
+
+  .result { max-width: 760px; margin: 0 auto; padding: 32px 16px 64px; }
+  .bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+  .sheet { background: var(--sheet); border-radius: 16px; padding: 40px; }
+  .kind { display: inline-block; background: var(--accent-soft); color: var(--accent); font-weight: 700; padding: 4px 12px; border-radius: 6px; }
+  h1.title { font-size: 34px; line-height: 1.15; margin: 12px 0 20px; }
+  .summary { font-size: 19px; line-height: 1.65; margin: 0 0 32px; }
+  .figure { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; padding: 24px 0; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--line); margin-bottom: 32px; }
+  .figure .big { font-size: 44px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+  h2 { font-size: 18px; margin: 0 0 8px; }
+  ul { margin: 0 0 24px; padding-left: 1.1em; }
+  li { margin-bottom: 6px; }
+  .dates li span { font-weight: 700; font-variant-numeric: tabular-nums; }
+  details { margin-top: 24px; background: var(--sheet); border-radius: 16px; padding: 20px 24px; }
+  summary { font-weight: 700; cursor: pointer; }
+  pre { font-size: 13px; overflow: auto; }
+
+  [data-view] { display: none; } body[data-show="empty"] [data-view="empty"], body[data-show="result"] [data-view="result"] { display: block; }
+  @media (max-width: 700px) { .sheet { padding: 24px 20px; } .cols { grid-template-columns: 1fr; gap: 0; } h1.title { font-size: 28px; } .figure .big { font-size: 34px; } }
+</style>
+</head>
+<body data-show="result">
+<section class="empty" data-view="empty">
+  <div class="zone">
+    <h1>Upuść PDF</h1>
+    <p>gdziekolwiek na tej stronie. Streszczenie i dane z dokumentu pojawią się w kilka sekund.</p>
+    <button class="primary">Wybierz plik z dysku</button>
+    <p class="muted">PDF z warstwą tekstową, do 10 MB. Treść jest wysyłana do zewnętrznego API AI (Google Gemini).</p>
+  </div>
+</section>
+
+<section class="result" data-view="result">
+  <div class="bar">
+    <span class="muted">umowa-serwisowa-14-2026.pdf, 4 strony</span>
+    <span><button>Nowy plik</button> <button class="primary">Pobierz JSON</button></span>
+  </div>
+  <article class="sheet">
+    <span class="kind">Umowa</span>
+    <h1 class="title">Umowa serwisowa nr 14/2026</h1>
+    <p class="summary">Umowa między Przykład sp. z o.o. a Testowa S.A. określa zasady serwisu infrastruktury IT przez 12 miesięcy. Miesięczne wynagrodzenie wynosi 12 500,00 PLN netto, płatne do 1 października 2026. Dostawca gwarantuje dostępność 99,9% i reakcję do 4 godzin.</p>
+    <div class="figure"><span class="big">12 500,00 PLN</span><span class="muted">wynagrodzenie miesięczne netto</span></div>
+    <div class="cols">
+      <div>
+        <h2>Najważniejsze</h2>
+        <ul><li>Okres obowiązywania: 12 miesięcy</li><li>SLA 99,9%, reakcja do 4 godzin</li><li>Kara 2% za dzień przestoju</li></ul>
+        <h2>Strony umowy</h2>
+        <ul><li>Przykład sp. z o.o.</li><li>Testowa S.A.</li></ul>
+      </div>
+      <div>
+        <h2>Terminy</h2>
+        <ul class="dates"><li><span>1 września 2026</span> zawarcie</li><li><span>1 października 2026</span> płatność</li></ul>
+        <h2>Osoby</h2>
+        <p class="muted" style="margin:0 0 24px">Dokument nie wymienia osób.</p>
+        <h2>Słowa kluczowe</h2>
+        <p style="margin:0">serwis, SLA, infrastruktura IT</p>
+      </div>
+    </div>
+  </article>
+  <details><summary>Podgląd JSON</summary><pre>{ "document": { "fileName": "umowa-serwisowa-14-2026.pdf", ... } }</pre></details>
+</section>
+<script>document.body.dataset.show = location.hash.slice(1) || 'result';</script>
+</body>
+</html>

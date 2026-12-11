@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PDF Insight — B. Dwa widoki</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+  :root { --bg: #FFFFFF; --ink: #24272C; --muted: #6A707B; --line: #E4E6EA; --accent: #2F4BFF; --soft: #EEF1FF; --code: #F6F7F9; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 'Instrument Sans', system-ui, sans-serif; }
+  header { display: flex; align-items: center; gap: 16px; padding: 16px 24px; border-bottom: 1px solid var(--line); }
+  .brand { font-weight: 700; font-size: 18px; margin-right: auto; }
+  button { font-family: inherit; font-size: 15px; font-weight: 600; padding: 9px 16px; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; }
+  .primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .muted { color: var(--muted); font-size: 14px; }
+
+  .empty { min-height: calc(100vh - 66px); display: grid; place-items: center; padding: 24px; }
+  .empty-inner { max-width: 520px; }
+  .empty h1 { font-size: 56px; line-height: 1.02; letter-spacing: -0.03em; margin: 0 0 16px; font-weight: 700; }
+  .zone { margin-top: 32px; border: 1.5px dashed #B9C2FF; background: var(--soft); border-radius: 16px; padding: 32px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+  .zone b { flex: 1 1 200px; }
+
+  .split { display: grid; grid-template-columns: 1fr 1fr; min-height: calc(100vh - 66px); }
+  .human { padding: 32px 40px; }
+  .code { background: var(--code); border-left: 1px solid var(--line); padding: 32px 32px; position: relative; }
+  .code-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  pre { margin: 0; font: 13px/1.7 'JetBrains Mono', monospace; white-space: pre-wrap; }
+  pre .hl { background: #DDE3FF; border-radius: 3px; box-shadow: 0 0 0 3px #DDE3FF; }
+  .k { color: #5A3FC0; } .s { color: #0F6A4A; } .n { color: #A04800; }
+  h1.title { font-size: 32px; letter-spacing: -0.02em; line-height: 1.15; margin: 4px 0 16px; }
+  .summary { font-size: 17px; line-height: 1.6; max-width: 60ch; }
+  dl { display: grid; grid-template-columns: 140px 1fr; margin: 32px 0 0; border-top: 1px solid var(--line); }
+  dt, dd { margin: 0; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  dt { color: var(--muted); }
+  dd ul { margin: 0; padding-left: 1.1em; }
+  dd.active { background: linear-gradient(90deg, var(--soft), transparent); }
+  .pill { display: inline-block; border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; margin: 0 6px 6px 0; font-size: 14px; }
+  .num { font-variant-numeric: tabular-nums; font-weight: 600; }
+
+  [data-view] { display: none; } body[data-show="empty"] [data-view="empty"] { display: grid; } body[data-show="result"] [data-view="result"] { display: grid; }
+  @media (max-width: 820px) {
+    .split { grid-template-columns: 1fr; } .code { border-left: 0; border-top: 1px solid var(--line); }
+    .human, .code { padding: 24px 16px; } .empty h1 { font-size: 40px; }
+    dl { grid-template-columns: 1fr; } dt { padding-bottom: 0; border-bottom: 0; }
+  }
+</style>
+</head>
+<body data-show="result">
+<header>
+  <span class="brand">PDF Insight</span>
+  <button data-view="result" style="display:inline-block">Nowy plik</button>
+</header>
+
+<section class="empty" data-view="empty">
+  <div class="empty-inner">
+    <h1>Z PDF do danych w&nbsp;kilka sekund</h1>
+    <p class="muted" style="font-size:17px">Wgraj fakturę, umowę lub raport. Pokażemy streszczenie i te same dane jako JSON, gotowe do pobrania.</p>
+    <div class="zone">
+      <b>Przeciągnij plik PDF tutaj</b>
+      <button class="primary">Wybierz plik</button>
+      <span class="muted" style="flex-basis:100%">PDF z warstwą tekstową, do 10 MB. Treść trafia do zewnętrznego API AI (Google Gemini).</span>
+    </div>
+  </div>
+</section>
+
+<section class="split" data-view="result">
+  <div class="human">
+    <span class="muted">umowa-serwisowa-14-2026.pdf, 4 strony</span>
+    <h1 class="title">Umowa serwisowa nr 14/2026</h1>
+    <p class="summary">Umowa między Przykład sp. z o.o. a Testowa S.A. określa zasady serwisu infrastruktury IT przez 12 miesięcy. Miesięczne wynagrodzenie wynosi 12 500,00 PLN netto, płatne do 1 października 2026. Dostawca gwarantuje dostępność 99,9% i reakcję do 4 godzin.</p>
+    <dl>
+      <dt>Typ i data</dt><dd>Umowa, 1 września 2026</dd>
+      <dt>Najważniejsze</dt><dd><ul><li>Okres: 12 miesięcy</li><li>SLA 99,9%, reakcja do 4 h</li><li>Kara 2% za dzień przestoju</li></ul></dd>
+      <dt>Kwoty</dt><dd class="active"><span class="num">12 500,00 PLN</span> <span class="muted">wynagrodzenie miesięczne</span></dd>
+      <dt>Terminy</dt><dd><span class="num">1.10.2026</span> <span class="muted">termin płatności</span></dd>
+      <dt>Strony</dt><dd>Przykład sp. z o.o., Testowa S.A.</dd>
+      <dt>Osoby</dt><dd class="muted">brak w dokumencie</dd>
+      <dt>Słowa kluczowe</dt><dd><span class="pill">serwis</span><span class="pill">SLA</span><span class="pill">infrastruktura IT</span></dd>
+    </dl>
+  </div>
+  <div class="code">
+    <div class="code-head"><span class="muted">wynik.json</span><button class="primary">Pobierz JSON</button></div>
+<pre>{
+  <span class="k">"document"</span>: {
+    <span class="k">"fileName"</span>: <span class="s">"umowa-serwisowa-14-2026.pdf"</span>,
+    <span class="k">"pages"</span>: <span class="n">4</span>,
+    <span class="k">"language"</span>: <span class="s">"pl"</span>,
+    <span class="k">"type"</span>: <span class="s">"umowa"</span>,
+    <span class="k">"title"</span>: <span class="s">"Umowa serwisowa nr 14/2026"</span>,
+    <span class="k">"date"</span>: <span class="s">"2026-09-01"</span>
+  },
+  <span class="k">"summary"</span>: <span class="s">"Umowa między Przykład sp. z o.o. …"</span>,
+  <span class="k">"keyPoints"</span>: [<span class="s">"Okres: 12 miesięcy"</span>, …],
+  <span class="k">"entities"</span>: {
+    <span class="k">"organizations"</span>: [<span class="s">"Przykład sp. z o.o."</span>, <span class="s">"Testowa S.A."</span>],
+    <span class="k">"people"</span>: []
+  },
+<span class="hl">  <span class="k">"amounts"</span>: [
+    { <span class="k">"value"</span>: <span class="n">12500.00</span>, <span class="k">"currency"</span>: <span class="s">"PLN"</span>, <span class="k">"context"</span>: <span class="s">"wynagrodzenie"</span> }
+  ],</span>
+  <span class="k">"dates"</span>: [{ <span class="k">"date"</span>: <span class="s">"2026-10-01"</span>, <span class="k">"context"</span>: <span class="s">"termin płatności"</span> }],
+  <span class="k">"keywords"</span>: [<span class="s">"serwis"</span>, <span class="s">"SLA"</span>, <span class="s">"infrastruktura IT"</span>]
+}</pre>
+  </div>
+</section>
+<script>document.body.dataset.show = location.hash.slice(1) || 'result';</script>
+</body>
+</html>
