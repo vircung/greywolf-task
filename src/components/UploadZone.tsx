@@ -1,11 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import type { DragEvent } from 'react';
+import type { Analysis } from '../lib/schema';
+import { History } from './History';
 
 export function UploadZone({
   onFile,
+  onOpen,
   autoFocus = false,
 }: {
   onFile: (file: File) => void;
+  onOpen: (result: Analysis) => void;
   autoFocus?: boolean;
 }) {
   const input = useRef<HTMLInputElement>(null);
@@ -73,6 +77,7 @@ export function UploadZone({
           }}
         />
       </div>
+      <History onOpen={onOpen} />
     </main>
   );
 }

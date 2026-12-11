@@ -5,6 +5,7 @@ import { ResultView } from './components/ResultView';
 import { UploadZone } from './components/UploadZone';
 import { AppError, MESSAGES } from './lib/errors';
 import { validateFile } from './lib/file';
+import { addToHistory } from './lib/history';
 import { extractText } from './lib/pdf';
 import type { Analysis } from './lib/schema';
 
@@ -41,6 +42,7 @@ export function App() {
         fileName: file.name.slice(0, 255),
         pages,
       });
+      addToHistory(result);
       setState({ kind: 'result', result });
     } catch (e) {
       const error =
@@ -49,6 +51,7 @@ export function App() {
     }
   }
 
+  const open = (result: Analysis) => setState({ kind: 'result', result });
   const reset = () => setState({ kind: 'empty' });
   const retryFile =
     state.kind === 'error' && state.error.retryable ? state.file : undefined;
@@ -64,7 +67,7 @@ export function App() {
         )}
       </header>
       {state.kind === 'empty' && (
-        <UploadZone onFile={run} autoFocus={started} />
+        <UploadZone onFile={run} onOpen={open} autoFocus={started} />
       )}
       {state.kind === 'loading' && (
         <main className="container narrow">

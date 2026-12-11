@@ -116,3 +116,21 @@ h1[tabindex='-1']:focus {
 article[role='alert'] button {
   margin: 0 0.5rem 0.5rem 0;
 }
+
+.narrow > section {
+  width: 100%;
+  margin-top: var(--pico-spacing);
+}
+.history h2 {
+  font-size: 1.25rem;
+}
+.history ul {
+  padding: 0;
+}
+.history li {
+  list-style: none;
+}
+.history li button {
+  width: 100%;
+  text-align: left;
+}

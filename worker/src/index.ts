@@ -10,7 +10,7 @@ interface Env {
   LIMITER: RateLimit;
 }
 
-const MAX_BODY_CHARS = 200_000;
+const MAX_BODY_CHARS = 600_000;
 // Both attempts share one budget that fits the brief's 30 s limit.
 const GEMINI_BUDGET_MS = 24_000;
 
@@ -34,7 +34,7 @@ Reply with JSON only, exactly in this shape:
 }
 Rules: keys in English, values in the document's language (except "type", which uses the listed values).
 Use only facts stated in the document. Missing information is null or []. Never guess.
-"amounts" are the money terms of the document itself (prices, fees, totals, payments, penalties); leave out registration data of the parties such as share capital.`;
+"amounts" are the money terms of the document itself: prices, fees, totals, payments, and every contractual penalty with its cap (list each penalty stated as a fixed amount); never include registration data of the parties, such as share capital ("kapitał zakładowy").`;
 
 function corsHeaders(origin: string): HeadersInit {
   return {
@@ -103,8 +103,10 @@ async function analyze(
   const deadline = Date.now() + GEMINI_BUDGET_MS;
   for (let attempt = 0; attempt < 2; attempt++) {
     if (Date.now() >= deadline) break;
-    // When the main model's quota is spent, the retry goes to the fallback model (its default thinking).
-    const fallback = reason === 'gemini_http_429' && env.GEMINI_FALLBACK_MODEL;
+    // When the main model is out of quota (429) or overloaded (503), the retry goes to the fallback model (its default thinking).
+    const fallback =
+      (reason === 'gemini_http_429' || reason === 'gemini_http_503') &&
+      env.GEMINI_FALLBACK_MODEL;
     try {
       const raw = await callGemini(
         env,
@@ -178,6 +180,10 @@ export default {
     }
     if (result === 'gemini_timeout') {
       return json({ error: 'timeout', reason: result }, 504, cors);
+    }
+    // Gemini itself failing (e.g. 503 overloaded on both models) is not an invalid answer.
+    if (typeof result === 'string' && /^gemini_http_5/.test(result)) {
+      return json({ error: 'upstream_unavailable', reason: result }, 503, cors);
     }
     if (typeof result === 'string') {
       return json({ error: 'invalid_ai_response', reason: result }, 502, cors);
