@@ -1,7 +1,7 @@
 ---
 ticket: none
 date: 2026-12-11
-status: draft
+status: approved
 adversary: concerns
 spec: ../specs/2026-12-11-frontend-must-spec.md
 branch: feature/frontend-must
@@ -115,7 +115,7 @@ Messages (`MESSAGES` keys → exact text):
   - status → message, one `it.each` row each: 413 → `tooLong`, 429 → `rateLimited`, 502 → `invalidAi`, 500 → `network`, 403 → `network`.
   - `maps a network failure` — fetch rejects with `TypeError` → `MESSAGES.network`.
 - [ ] **Step 2: Run `npx vitest run src/api/analyze.test.ts`**; record the failure.
-- [ ] **Step 3: Implement** with `import.meta.env.VITE_API_URL`; validate with `analysisSchema.safeParse`; the status map above, everything else non-OK → `network`.
+- [ ] **Step 3: Implement** reading `import.meta.env.VITE_API_URL` inside `analyze()` (not at module level, so `vi.stubEnv` applies; tests call `vi.unstubAllEnvs()` in `afterEach`); validate with `analysisSchema.safeParse`; the status map above, everything else non-OK → `network`.
 - [ ] **Step 4: Run `npx vitest run src/api/analyze.test.ts`** → all pass; `mise run check`.
 - [ ] **Step 5: Commit** `feat: add analyze API client with Polish error messages`.
 
@@ -132,10 +132,10 @@ Messages (`MESSAGES` keys → exact text):
 
 - [ ] **Step 1: Write the failing tests:**
   - `formats PLN in Polish` — `formatAmount(12500, 'PLN')` equals `new Intl.NumberFormat('pl-PL', { style: 'currency', currency: 'PLN' }).format(12500)` and contains `12` and `500,00`.
-  - `returns an impossible date unchanged` — `formatDate('2026-13-01')` → `'2026-13-01'`.
+  - `returns an impossible date unchanged` — `formatDate('2026-13-01')` → `'2026-13-01'` and `formatDate('2026-02-30')` → `'2026-02-30'`.
   - `formats a date without shifting the day` — run with `process.env.TZ` irrelevant: `formatDate('2026-10-01')` → `'1 października 2026'`.
 - [ ] **Step 2: Run `npx vitest run src/lib/format.test.ts`**; record the failure.
-- [ ] **Step 3: Implement** with `Intl.NumberFormat('pl-PL', { style: 'currency', currency })` and `Intl.DateTimeFormat('pl-PL', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })` on `new Date(iso)`; an invalid date (`Number.isNaN(date.getTime())`) returns `iso` unchanged.
+- [ ] **Step 3: Implement** with `Intl.NumberFormat('pl-PL', { style: 'currency', currency })` and `Intl.DateTimeFormat('pl-PL', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })` on `new Date(iso)`; a date that does not round-trip (`Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== iso`) returns `iso` unchanged, so `2026-02-30` is not shown as 2 March.
 - [ ] **Step 4: Run** → pass; run once more as `TZ=America/Los_Angeles npx vitest run src/lib/format.test.ts` → pass; `mise run check`.
 - [ ] **Step 5: Commit** `feat: format amounts and dates for Polish display`.
 
@@ -152,7 +152,7 @@ Messages (`MESSAGES` keys → exact text):
 **Realizes:** D1, D7, D11, D13, D16
 
 - [ ] **Step 1:** `npm i @picocss/pico`.
-- [ ] **Step 2: UploadZone.** Copy from mockup B's empty state (`docs/mockups/b-pico.html`): heading "Z PDF do danych w\u00a0kilka sekund" (a no-break space before "kilka", as `&nbsp;` in the mockup; write it as `{'\u00a0'}` in JSX), lead "Wgraj fakturę, umowę lub raport. Pokażemy streszczenie i te same dane jako JSON, gotowe do pobrania.", zone text "Przeciągnij plik PDF tutaj", button "Wybierz plik", note "PDF z warstwą tekstową, do 10 MB. Treść trafia do zewnętrznego API AI (Google Gemini)." The button clicks a hidden `<input type="file" accept="application/pdf,.pdf">`; `onDragOver` calls `preventDefault`; `onDrop` passes `dataTransfer.files[0]` only.
+- [ ] **Step 2: UploadZone.** Copy from mockup B's empty state (`docs/mockups/b-pico.html`): heading "Z PDF do danych w\u00a0kilka sekund" (a no-break space before "kilka", as `&nbsp;` in the mockup; write it as `{'\u00a0'}` in JSX), lead "Wgraj fakturę, umowę lub raport. Pokażemy streszczenie i te same dane jako JSON, gotowe do pobrania.", zone text "Przeciągnij plik PDF tutaj", button "Wybierz plik", note "PDF z warstwą tekstową, do 10 MB. Treść trafia do zewnętrznego API AI (Google Gemini)." The button clicks a hidden `<input type="file" accept="application/pdf,.pdf">`; `onDragOver` and `onDrop` both call `preventDefault` (otherwise a real drop navigates the tab to the PDF); `onDrop` passes `dataTransfer.files[0]` only.
 - [ ] **Step 3: App.** `run(file)`: `validateFile` → error state with no `file`; `loading`; `extractText` → `analyze({ text, fileName: file.name, pages })` → `result`; a thrown `AppError` → error state with its message and `file`; any other throw → `MESSAGES.network` with `file`. Header "PDF Insight" with "Nowy plik" (`class="outline secondary"`) in `result` and `error` states → `empty`. Loading: `<article aria-busy="true">Analizuję dokument…</article>`. Error: `<article role="alert">` with the message, "Spróbuj ponownie" only when `file` is set (spec D7), which calls `run(file)` again. The upload zone renders only in `empty`.
 - [ ] **Step 4: styles.css** holds only the two-pane grid from mockup B (`.split` 1fr 1fr, one column `@media (max-width: 820px)`), the dashed zone and the code-pane background; no Pico overrides beyond `--pico-*` colour variables.
 - [ ] **Step 5: Verify:** `mise run check`, `npm test`, `npm run build` pass; `npm run dev`, open it in Playwright, screenshot the empty state at 1280 and 360 px, Tab reaches "Wybierz plik" with a visible focus ring.
@@ -184,7 +184,7 @@ Messages (`MESSAGES` keys → exact text):
 - [ ] **Step 2:** In Playwright upload `docs/brief/Test_PDF_Insight_umowa_14-2026.pdf`: result under 30 s (measure); summary has 3–5 sentences in Polish and contains neither "nieważna" nor "1 PLN"; download the JSON and check it equals the `<pre>` text and passes `analysisSchema`.
 - [ ] **Step 3:** Error paths: a `.txt` file renamed to `.pdf` → `MESSAGES.unreadable` with "Spróbuj ponownie" and "Nowy plik"; a `.txt` file → `MESSAGES.notPdf` with no retry button; "Nowy plik" returns to the empty state; with the network blocked in Playwright (`route.abort()` on `/analyze`) → `MESSAGES.network`, "Spróbuj ponownie" succeeds once the route is unblocked.
 - [ ] **Step 3b:** Scanned-PDF path: write a two-page PDF with no text operators (two blank pages) to the scratchpad and upload it → `MESSAGES.noText` (two pages, so a page separator alone cannot pass as text).
-- [ ] **Step 3c:** Drag and drop: with `browser_evaluate`, dispatch `dragover` and `drop` on the zone with a `DataTransfer` holding the test PDF and a second file → the test PDF alone is analysed and the page URL does not change.
+- [ ] **Step 3c:** Drag and drop: with `browser_run_code_unsafe`, read the test PDF's bytes on the Node side, pass them as base64 into `page.evaluate`, build a `DataTransfer` holding that PDF and a second small file, dispatch `dragover` and `drop` on the zone → the dispatched `drop` event has `defaultPrevented === true` and the test PDF alone is analysed.
 - [ ] **Step 4:** 360 px screenshots of result and error; keyboard-only path (Tab, Enter) from "Wybierz plik" to "Pobierz JSON".
 - [ ] **Step 5:** Save the 1280 px result screenshot as `docs/screenshot.png`.
 
@@ -224,3 +224,13 @@ Messages (`MESSAGES` keys → exact text):
 - fixed 2026-12-11 — [Minor] the production build depends on the `VITE_API_URL` repository variable nobody confirms; license: Task 9's own production check; Task 9 step 2 lists the variable first
 - fixed 2026-12-11 — [Minor] `formatDate` throws on a schema-valid impossible date and blanks the app; provisional: 2026-12-11 (stand-in session); `formatDate` returns the raw string for an invalid date, with a test
 - signal 2026-12-11 — proceed once findings 1–3 are fixed; a second round only as a diff-scoped check, or skipped given the 24-hour budget
+
+### 2026-12-11 — plan-adversary, claude-sonnet-5-5, concerns (round 2, diff-scoped)
+
+- fixed 2026-12-11 — [Important] step 3c's URL check cannot fail on a synthetic drop, and Task 5 did not prevent the default on `drop`; license: plan-authoring class 1 and spec D1; Task 5 prevents the default on `drop`, step 3c asserts `defaultPrevented`
+- fixed 2026-12-11 — [Minor] step 3c did not say how the PDF bytes reach the page; license: the step's own requirement; step 3c reads them on the Node side and passes base64
+- fixed 2026-12-11 — [Minor] the invalid-date check misses rollover dates such as `2026-02-30`; license: the round-1 fix's own intent (provisional fallback); `formatDate` checks the round-trip, the test covers `2026-02-30`
+- fixed 2026-12-11 — [Minor] `vi.stubEnv` only works if the env is read at call time, and the stub is not restored; license: Task 3's own test; Task 3 reads the env inside `analyze()` and unstubs in `afterEach`
+- signal 2026-12-11 — round 3 not worth a run; apply the fixes in one wave and proceed
+
+The confirming full-document round the loop owes after a diff-scoped round is skipped by the session standing in for the developer (provisional): the reviewer judged a further round not worth its cost and the 24-hour deadline binds. Status moved to `approved` on the same provisional basis.
