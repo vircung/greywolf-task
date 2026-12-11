@@ -2,7 +2,7 @@
 ticket: none
 date: 2026-12-11
 status: draft
-architect: concerns
+architect: LGTM
 decisions: registered
 branch: feature/should
 base: main
@@ -15,8 +15,9 @@ base: main
 Two "plus" items from the brief, kept small enough to explain line by line:
 
 - **F-08** — "Dzielenie tekstu na fragmenty i łączenie wyników": long
-  documents must work. Measured, one model call handles them (D10); splitting
-  is not needed.
+  documents must work. That goal is delivered by one model call (D10); the
+  brief's literal technique, splitting and merging, is declined on the
+  evidence in *Measurement*.
 - **F-09** — "Ostatnie wyniki zapisane lokalnie w przeglądarce": the last
   analyses are kept in the browser and can be reopened.
 
@@ -40,7 +41,7 @@ Two "plus" items from the brief, kept small enough to explain line by line:
 
 ## Decisions
 
-- **D1** — Text up to 60 000 characters goes through the single-call path. withdrawn F-08 is met by one call with a higher cap (D10), ruling: 2026-12-11
+- **D1** — Text up to 60 000 characters goes through the single-call path. withdrawn F-08's goal is delivered by one call with a higher cap (D10), ruling: 2026-12-11
 - **D2** — Longer text is split into at most 4 fragments of 60 000 characters. withdrawn fragments are not needed (D10), ruling: 2026-12-11; replaced by D10
 - **D3** — Fragments are analysed in parallel, one attempt each. withdrawn no fragments (D10), ruling: 2026-12-11
 - **D4** — Deterministic merge of fragment results. withdrawn no fragments (D10), ruling: 2026-12-11
@@ -73,7 +74,6 @@ the brief's literal "split and merge".
 
 - Splitting and merging (measured unnecessary), streaming, OCR (F-10).
 - Server-side storage, sharing, or more than 5 history items.
-- Semantic deduplication of merged lists (only exact duplicates).
 
 ## Constraints
 
@@ -88,6 +88,9 @@ the brief's literal "split and merge".
 
 - A very long document takes longer and uses more of the free-tier token
   quota per call; beyond ~550 000 characters it is rejected as too long.
+- Unmeasured: the fallback model (`gemini-3.5-flash-lite`, used after a 429 or
+  503) on long documents, and texts between ~414 000 and ~550 000 characters;
+  past the 24 s budget they end in the existing timeout message.
 - `localStorage` can be full or disabled; history then silently does nothing.
 
 ## Verification
@@ -110,3 +113,12 @@ the brief's literal "split and merge".
 - fixed 2026-12-11 — [Minor] "exact duplicates" ambiguous for objects; ruling: 2026-12-11; no merge
 - fixed 2026-12-11 — parts, constraints, risks and verification described the fragment path; ruling: 2026-12-11; rewritten for D10
 - signal 2026-12-11 — continue only as a diff-scoped check of F1–F3; F-09 (D7–D9) ship as written
+
+### 2026-12-11 — architect, claude-opus-5-5, LGTM (round 2, diff-scoped), debt discharged 2026-12-11
+
+- fixed 2026-12-11 — [Minor] a Non-goals line still assumed merged lists; license: D4 withdrawn; line deleted
+- fixed 2026-12-11 — [Minor] the spec said F-08 is "met" while declining its literal technique; license: *Measurement* and the developer's ruling of 2026-12-11; Goal and D1 tombstone reworded as "goal delivered, technique declined"
+- fixed 2026-12-11 — [Minor] the fallback model and the 414k–550k band are unmeasured; license: D10's own scope; Risks accepted names both
+- signal 2026-12-11 — stop: only Minor findings, LGTM ends the loop
+
+The chain debt of this diff-scoped LGTM is discharged by the session standing in for the developer (provisional): the design is already shipped and round 2 found only wording.
